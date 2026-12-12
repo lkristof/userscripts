@@ -62,14 +62,14 @@
 
     const VIEW_STATUS = { ON: 'enabled', OFF: 'disabled' };
 
-    const SYNC_KEYS = [
+    const SYNC_KEYS = new Set([
         KEYS.SETTINGS,
         KEYS.STATE.HIDDEN_USERS,
         KEYS.STATE.TOPIC_MAX_ID_MAP,
         KEYS.KEK.GALLERY,
         KEYS.KEK.GALLERY_RESET_TS,
         KEYS.KEK.GALLERY_DELETED,
-    ];
+    ]);
 
     const STORAGE_KEY = KEYS.SETTINGS;
     const SECRETS_KEY = KEYS.SECRETS;
@@ -795,16 +795,7 @@
 
         // Csak az ebben a futásban ténylegesen módosított helyi kulcsok
         // szólhatnak bele a következő Gist írásba. A localStorage egyébként cache.
-        const dirtyWrites = new Set();
-        const dirtyDeletes = new Set();
-
-        function keyShouldSync(key) {
-            return SYNC_KEYS.includes(key);
-        }
-
-        function listLocalKeysToSync() {
-            return Array.from(new Set(SYNC_KEYS));
-        }
+        const dirtyKeys = new Map();
 
         function normalizeRemoteValue(value) {
             if (typeof value !== 'string') return value;
@@ -909,7 +900,7 @@
             const orderedKeys = [
                 KEYS.KEK.GALLERY_DELETED,
                 KEYS.KEK.GALLERY_RESET_TS,
-                ...listLocalKeysToSync().filter(key => ![
+                ...[...SYNC_KEYS].filter(key => ![
                     KEYS.KEK.GALLERY,
                     KEYS.KEK.GALLERY_DELETED,
                     KEYS.KEK.GALLERY_RESET_TS,
@@ -918,13 +909,12 @@
             ];
 
             for (const key of orderedKeys) {
-                if (dirtyDeletes.has(key)) continue;
-
-                const localIsDirty = dirtyWrites.has(key);
+                const change = dirtyKeys.get(key);
+                if (change === 'delete') continue;
 
                 // Nem módosított helyi kulcsnál a Gist az egyetlen igazságforrás.
                 // Ha a kulcs nincs a Gistben, a régi helyi cache-t is eltávolítjuk.
-                if (!localIsDirty) {
+                if (!change) {
                     writeLocalValueDirect(key, hasOwn(key) ? remote[key] : null);
                     continue;
                 }
@@ -991,21 +981,22 @@
                     applyRemoteBlob(fetchedRemote);
                     const remote = normalizeRemoteBlob(fetchedRemote);
 
-                    if (!dirtyWrites.size && !dirtyDeletes.size) {
+                    if (!dirtyKeys.size) {
                         return { ok: true, changed: false };
                     }
 
                     const merged = { ...remote };
 
-                    for (const key of listLocalKeysToSync()) {
-                        if (dirtyDeletes.has(key)) {
+                    for (const key of SYNC_KEYS) {
+                        const change = dirtyKeys.get(key);
+                        if (change === 'delete') {
                             delete merged[key];
                             continue;
                         }
 
                         // Régi vagy üres localStorage-cache soha ne kerüljön fel.
                         // Csak a futás során ténylegesen módosított kulcsokat írjuk.
-                        if (!dirtyWrites.has(key)) continue;
+                        if (change !== 'write') continue;
 
                         const localVal = readLocalValue(key);
                         if (localVal == null) continue;
@@ -1021,8 +1012,7 @@
                         throw new Error('A Gist ellenőrző visszaolvasása eltérő tartalmat adott.');
                     }
 
-                    dirtyWrites.clear();
-                    dirtyDeletes.clear();
+                    dirtyKeys.clear();
                     return { ok: true, changed: true };
                 } catch (e) {
                     lastError = e;
@@ -1038,7 +1028,7 @@
 
         function schedulePush() {
             if (!ENABLE_GIST_SYNC || syncSuspended) return;
-            if (pushTimer) clearTimeout(pushTimer);
+            cancelPushTimer();
             pushTimer = setTimeout(() => {
                 pushTimer = null;
                 doPushNow().catch(e => {
@@ -1047,11 +1037,15 @@
             }, 2000);
         }
 
-        async function cancelTimerAndRun(fn) {
+        function cancelPushTimer() {
             if (pushTimer) {
                 clearTimeout(pushTimer);
                 pushTimer = null;
             }
+        }
+
+        async function cancelTimerAndRun(fn) {
+            cancelPushTimer();
             return await fn();
         }
 
@@ -1059,26 +1053,18 @@
             init,
             suspendSync() {
                 syncSuspended = true;
-                if (pushTimer) {
-                    clearTimeout(pushTimer);
-                    pushTimer = null;
-                }
+                cancelPushTimer();
             },
             resumeSync() {
                 syncSuspended = false;
-                if (dirtyWrites.size || dirtyDeletes.size) schedulePush();
+                if (dirtyKeys.size) schedulePush();
             },
             // Importkor a változatlan helyi értékek is bekerüljenek az új Gistbe.
             markImportKeysDirty(keys) {
                 for (const key of keys) {
-                    if (!keyShouldSync(key)) continue;
-                    if (localStorage.getItem(key) === null) {
-                        dirtyWrites.delete(key);
-                        dirtyDeletes.add(key);
-                    } else {
-                        dirtyDeletes.delete(key);
-                        dirtyWrites.add(key);
-                    }
+                    if (!SYNC_KEYS.has(key)) continue;
+                    const change = localStorage.getItem(key) === null ? 'delete' : 'write';
+                    dirtyKeys.set(key, change);
                 }
                 schedulePush();
             },
@@ -1099,17 +1085,15 @@
 
                 localStorage.setItem(key, value);
 
-                if (keyShouldSync(key)) {
-                    dirtyDeletes.delete(key);
-                    dirtyWrites.add(key);
+                if (SYNC_KEYS.has(key)) {
+                    dirtyKeys.set(key, 'write');
                     schedulePush();
                 }
             },
             removeItem(key) {
                 localStorage.removeItem(key);
-                if (keyShouldSync(key)) {
-                    dirtyWrites.delete(key);
-                    dirtyDeletes.add(key);
+                if (SYNC_KEYS.has(key)) {
+                    dirtyKeys.set(key, 'delete');
                     schedulePush();
                 }
             }
@@ -1119,6 +1103,10 @@
     function isOnPage(path) {
         const regex = new RegExp('^\\/' + path + '\\/');
         return regex.test(location.pathname);
+    }
+
+    function getTopicBasePath() {
+        return location.pathname.match(/^(\/tema\/[^/]+\/)/)?.[1] ?? null;
     }
 
     // Közös, állapotmentes segédek. A funkciók saját állapota a moduljukban marad.
@@ -4931,11 +4919,6 @@
             });
         }
 
-        // A hivatkozasok temaazonos alapurl-je: nem kerunk kulso domaint.
-        function getTopicBasePath() {
-            return location.pathname.match(/^(\/tema\/[^/]+\/)/)?.[1] || '';
-        }
-
         function topicPageUrl(base, first, last = first) {
             return new URL(`${base}hsz_${first}-${last}.html`, location.origin).href;
         }
@@ -5279,7 +5262,7 @@
                 .filter(post => post.querySelector(':scope > .message'));
             const localIds = new Set(localPosts.map(post => post.dataset.id));
             const maxId = Math.max(0, ...localPosts.map(post => Number(post.dataset.id) || 0));
-            const topicBase = getTopicBasePath();
+            const topicBase = getTopicBasePath() || '';
             const onLatestPage = /\/friss\.html$/.test(location.pathname);
             const latestFromPager = topicBase ? latestPostIdFromPager(topicBase, maxId) : maxId;
             chainSession = {
@@ -8554,13 +8537,8 @@
         const REPLY_HISTORY_KEY = 'ph_pt_reply_history';
         const REPLY_HISTORY_TOPIC_KEY = 'ph_pt_reply_history_topic';
 
-        function topicPrefix() {
-            const match = location.pathname.match(/^(\/tema\/[^/]+\/)/);
-            return match ? match[1] : null;
-        }
-
         function resetHistoryOnTopicChange() {
-            const prefix = topicPrefix();
+            const prefix = getTopicBasePath();
             if (!prefix) return;
             try {
                 const key = location.host + prefix;
@@ -8579,7 +8557,7 @@
             try {
                 const url = new URL(item.url);
                 if (url.origin !== location.origin ||
-                    !url.pathname.startsWith(topicPrefix() || '/tema/INVALID/') ||
+                    !url.pathname.startsWith(getTopicBasePath() || '/tema/INVALID/') ||
                     url.hash !== '#msg' + String(item.id)) return null;
                 return { id: String(item.id), url: url.href };
             } catch {
