@@ -1293,12 +1293,12 @@
         if (!tooltip) {
             tooltip = document.createElement('div');
             tooltip.id = 'ph-pt-global-tooltip';
-            tooltip.className = 'ph-tooltip';
+            tooltip.className = 'ph-pt-tooltip';
             tooltip.lang = 'hu';
             document.body.appendChild(tooltip);
         }
 
-        rootEl.querySelectorAll('.ph-tooltip-icon').forEach(icon => {
+        rootEl.querySelectorAll('.ph-pt-tooltip-icon').forEach(icon => {
             if (icon.dataset.phTtBound) return;
             icon.dataset.phTtBound = '1';
 
@@ -1318,29 +1318,29 @@
     }
 
     function insertSettingsDropdown(container) {
-        if (container.querySelector('#ph-power-tools-dropdown')) return;
+        if (container.querySelector('#ph-pt-settings-dropdown')) return;
         phPtSyncSitePalette();
         const scriptVersion = getScriptVersion();
         const draftSettings = { ...savedSettings };
         const li = document.createElement('li');
-        li.id = 'ph-power-tools-dropdown';
+        li.id = 'ph-pt-settings-dropdown';
         li.className = 'dropdown';
 
         li.innerHTML = `
-            <a href="javascript:;" class="nav-btn dropdown-toggle ph-power-btn"
+            <a href="javascript:;" class="nav-btn dropdown-toggle ph-pt-settings-toggle"
                 data-toggle="dropdown"
                 title="PH Power Tools beállítások">
                 <span class="fas fa-sliders-h fa-fw"></span>
             </a>
-            <div class="dropdown-menu dropdown-menu-right ph-power-menu">
-                <div class="ph-menu-head">
-                    <div class="ph-menu-title-wrap">
-                        <span class="ph-menu-mark"><span class="fas fa-bolt"></span></span>
-                        <div class="ph-menu-brand-copy">
-                            <strong class="ph-menu-title">PH Power Tools</strong>
+            <div class="dropdown-menu dropdown-menu-right ph-pt-settings-menu">
+                <div class="ph-pt-settings-menu-head">
+                    <div class="ph-pt-settings-menu-title-wrap">
+                        <span class="ph-pt-settings-menu-mark"><span class="fas fa-bolt"></span></span>
+                        <div class="ph-pt-settings-menu-brand-copy">
+                            <strong class="ph-pt-settings-menu-title">PH Power Tools</strong>
                             <button type="button"
-                                    id="ph-open-changelog"
-                                    class="ph-menu-version-link"
+                                    id="ph-pt-changelog-open"
+                                    class="ph-pt-settings-menu-version-link"
                                     title="Változásnapló megnyitása"
                                     aria-label="v${scriptVersion} – változásnapló megnyitása">
                                 <span class="fas fa-history" aria-hidden="true"></span>
@@ -1348,11 +1348,11 @@
                             </button>
                         </div>
                     </div>
-                    <div class="ph-menu-actions">
+                    <div class="ph-pt-settings-menu-actions">
                         ${(savedSettings.colorize || savedSettings.msgAnchorHighlight) ? `
                             <button type="button"
-                                    id="ph-open-colors"
-                                    class="ph-icon-btn"
+                                    id="ph-pt-colors-open"
+                                    class="ph-pt-icon-btn"
                                     title="Hozzászólás színek"
                                     aria-label="Hozzászólás színek">
                                 <span class="fas fa-palette"></span>
@@ -1360,48 +1360,48 @@
                         ` : ``}
 
                         <button type="button"
-                                id="ph-open-backup"
-                                class="ph-icon-btn"
+                                id="ph-pt-backup-open"
+                                class="ph-pt-icon-btn"
                                 title="Beállítások importálása / exportálása"
                                 aria-label="Beállítások importálása / exportálása">
                             <span class="fas fa-file-export"></span>
                         </button>
 
                         <button type="button"
-                                id="ph-open-secrets"
-                                class="ph-icon-btn"
+                                id="ph-pt-secrets-open"
+                                class="ph-pt-icon-btn"
                                 title="Kulcsok és szinkron"
                                 aria-label="Kulcsok és szinkron">
                             <span class="fas fa-cog"></span>
                         </button>
                     </div>
                 </div>
-                <div class="ph-accordion">
+                <div class="ph-pt-settings-accordion">
                     ${Object.entries(settingGroups).map(([groupKey, group]) => `
-                        <div class="ph-acc-group">
+                        <div class="ph-pt-settings-accordion-group">
                             <button type="button"
-                                    class="ph-acc-header"
+                                    class="ph-pt-settings-accordion-header"
                                     data-group="${groupKey}"
                                     aria-expanded="${group.defaultOpen ? 'true' : 'false'}">
                                 <span>${group.label}</span>
-                                <i class="ph-acc-arrow fas fa-chevron-down fa-fw"></i>
+                                <i class="ph-pt-settings-accordion-arrow fas fa-chevron-down fa-fw"></i>
                             </button>
-                            <div class="ph-acc-body ${group.defaultOpen ? 'open' : ''}">
-                                <div class="ph-setting-list">
+                            <div class="ph-pt-settings-accordion-body ${group.defaultOpen ? 'ph-pt-settings-accordion-open' : ''}">
+                                <div class="ph-pt-settings-list">
                                     ${group.keys.map(key => `
                                         <button type="button"
-                                                class="dropdown-item ph-setting-row"
+                                                class="dropdown-item ph-pt-settings-row"
                                                 data-key="${key}"
                                                 data-active="${draftSettings[key] ? 'true' : 'false'}"
                                                 aria-pressed="${draftSettings[key] ? 'true' : 'false'}">
-                                            <span class="ph-setting-copy">
-                                                <span class="ph-setting-label">
+                                            <span class="ph-pt-settings-copy">
+                                                <span class="ph-pt-settings-label">
                                                     ${settingDefinitions[key].label}
-                                                    ${settingDefinitions[key].tooltip ? `<i class="fas fa-info-circle ph-tooltip-icon" data-tooltip="${settingDefinitions[key].tooltip}"></i>` : ''}
+                                                    ${settingDefinitions[key].tooltip ? `<i class="fas fa-info-circle ph-pt-tooltip-icon" data-tooltip="${settingDefinitions[key].tooltip}"></i>` : ''}
                                                 </span>
                                             </span>
-                                            <span class="ph-toggle-state" aria-hidden="true">
-                                                <span class="ph-switch-knob"></span>
+                                            <span class="ph-pt-settings-toggle-state" aria-hidden="true">
+                                                <span class="ph-pt-settings-switch-knob"></span>
                                             </span>
                                         </button>
                                     `).join('')}
@@ -1410,9 +1410,9 @@
                         </div>
                     `).join('')}
                 </div>
-                <div class="ph-menu-footer">
-                    <span class="ph-menu-dirty" aria-live="polite">Nincs mentetlen módosítás</span>
-                    <button class="btn btn-sm btn-forum btn-primary ph-apply-btn" disabled>
+                <div class="ph-pt-settings-menu-footer">
+                    <span class="ph-pt-settings-menu-dirty" aria-live="polite">Nincs mentetlen módosítás</span>
+                    <button class="btn btn-sm btn-forum btn-primary ph-pt-settings-apply" disabled>
                         Mentés
                     </button>
                 </div>
@@ -1420,72 +1420,72 @@
         `;
 
         // ===== Secrets modal =====
-        if (!document.getElementById('ph-secrets-modal')) {
+        if (!document.getElementById('ph-pt-secrets-modal')) {
             const modal = document.createElement('div');
-            modal.id = 'ph-secrets-modal';
+            modal.id = 'ph-pt-secrets-modal';
             modal.className = 'ph-pt-modal';
 
             modal.innerHTML = `
-                <div id="ph-secrets-panel" class="ph-pt-dialog ph-pt-dialog-wide"
-                     role="dialog" aria-modal="true" aria-labelledby="ph-secrets-title">
-                    <div class="ph-dialog-head">
-                        <div class="ph-dialog-title-wrap">
-                            <span class="ph-dialog-mark"><span class="fas fa-key"></span></span>
+                <div id="ph-pt-secrets-panel" class="ph-pt-dialog ph-pt-dialog-wide"
+                     role="dialog" aria-modal="true" aria-labelledby="ph-pt-secrets-title">
+                    <div class="ph-pt-dialog-head">
+                        <div class="ph-pt-dialog-title-wrap">
+                            <span class="ph-pt-dialog-mark"><span class="fas fa-key"></span></span>
                             <span>
-                                <strong id="ph-secrets-title" class="ph-dialog-title">Kulcsok és szinkron</strong>
-                                <small class="ph-dialog-subtitle">PH Power Tools kapcsolat- és API-beállítások</small>
+                                <strong id="ph-pt-secrets-title" class="ph-pt-dialog-title">Kulcsok és szinkron</strong>
+                                <small class="ph-pt-dialog-subtitle">PH Power Tools kapcsolat- és API-beállítások</small>
                             </span>
                         </div>
-                        <div class="ph-dialog-head-actions">
-                            <span class="ph-sync-state">
-                                <span id="ph-sync-status-icon"></span>
+                        <div class="ph-pt-dialog-head-actions">
+                            <span class="ph-pt-secrets-sync-state">
+                                <span id="ph-pt-secrets-sync-status-icon"></span>
                                 <span>Gist</span>
                             </span>
-                            <button type="button" class="ph-icon-btn ph-dialog-close" id="ph-secrets-close"
+                            <button type="button" class="ph-pt-icon-btn ph-pt-dialog-close" id="ph-pt-secrets-close"
                                     title="Bezárás" aria-label="Bezárás">
                                 <span class="fas fa-times"></span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="ph-dialog-body">
-                        <div class="ph-field-grid">
-                            <label class="ph-field">
-                                <span class="ph-field-label">GitHub Gist Token</span>
-                                <input id="ph-secret-gist-token" type="text" class="form-control form-control-sm ph-field-input"
+                    <div class="ph-pt-dialog-body">
+                        <div class="ph-pt-field-grid">
+                            <label class="ph-pt-field">
+                                <span class="ph-pt-field-label">GitHub Gist Token</span>
+                                <input id="ph-pt-secrets-gist-token" type="text" class="form-control form-control-sm ph-pt-field-input"
                                        placeholder="github_pat_...">
                             </label>
 
-                            <label class="ph-field">
-                                <span class="ph-field-label">Gist ID</span>
-                                <input id="ph-secret-gist-id" type="text" class="form-control form-control-sm ph-field-input"
+                            <label class="ph-pt-field">
+                                <span class="ph-pt-field-label">Gist ID</span>
+                                <input id="ph-pt-secrets-gist-id" type="text" class="form-control form-control-sm ph-pt-field-input"
                                        placeholder="0123456789abcdef...">
                             </label>
 
-                            <label class="ph-field">
-                                <span class="ph-field-label">Gist fájlnév</span>
-                                <input id="ph-secret-gist-filename" type="text" class="form-control form-control-sm ph-field-input"
+                            <label class="ph-pt-field">
+                                <span class="ph-pt-field-label">Gist fájlnév</span>
+                                <input id="ph-pt-secrets-gist-filename" type="text" class="form-control form-control-sm ph-pt-field-input"
                                        placeholder="pl. ph_forum_settings.json">
                             </label>
 
-                            <label class="ph-field">
-                                <span class="ph-field-label">
+                            <label class="ph-pt-field">
+                                <span class="ph-pt-field-label">
                                     kek.sh API key
                                     <a href="https://kek.sh/settings/api" target="_blank" rel="noopener noreferrer"
-                                       class="ph-field-help">API kulcs</a>
+                                       class="ph-pt-field-help">API kulcs</a>
                                 </span>
-                                <input id="ph-secret-kek-key" type="text" class="form-control form-control-sm ph-field-input"
+                                <input id="ph-pt-secrets-kek-key" type="text" class="form-control form-control-sm ph-pt-field-input"
                                        placeholder="0123456789abcdef...">
                             </label>
                         </div>
                     </div>
 
-                    <div class="ph-dialog-footer">
-                        <span id="ph-secret-status" class="ph-dialog-status" aria-live="polite"></span>
-                        <span class="ph-dialog-note">Mentés után újratöltés történik.</span>
-                        <div class="ph-dialog-buttons">
-                            <button type="button" class="btn btn-sm btn-forum ph-secondary-btn" id="ph-secret-clear">Törlés</button>
-                            <button type="button" class="btn btn-sm btn-forum btn-primary" id="ph-secret-save">
+                    <div class="ph-pt-dialog-footer">
+                        <span id="ph-pt-secrets-status" class="ph-pt-dialog-status" aria-live="polite"></span>
+                        <span class="ph-pt-dialog-note">Mentés után újratöltés történik.</span>
+                        <div class="ph-pt-dialog-buttons">
+                            <button type="button" class="btn btn-sm btn-forum ph-pt-secondary-btn" id="ph-pt-secrets-clear">Törlés</button>
+                            <button type="button" class="btn btn-sm btn-forum btn-primary" id="ph-pt-secrets-save">
                                 Mentés
                             </button>
                         </div>
@@ -1497,67 +1497,67 @@
         }
 
         // ===== Beállítások biztonsági mentése / visszaállítása =====
-        if (!document.getElementById('ph-backup-modal')) {
+        if (!document.getElementById('ph-pt-backup-modal')) {
             const backupModal = document.createElement('div');
-            backupModal.id = 'ph-backup-modal';
+            backupModal.id = 'ph-pt-backup-modal';
             backupModal.className = 'ph-pt-modal';
             backupModal.innerHTML = `
                 <div class="ph-pt-dialog ph-pt-dialog-wide" role="dialog" aria-modal="true"
-                     aria-labelledby="ph-backup-title">
-                    <div class="ph-dialog-head">
-                        <div class="ph-dialog-title-wrap">
-                            <span class="ph-dialog-mark"><span class="fas fa-file-export"></span></span>
+                     aria-labelledby="ph-pt-backup-title">
+                    <div class="ph-pt-dialog-head">
+                        <div class="ph-pt-dialog-title-wrap">
+                            <span class="ph-pt-dialog-mark"><span class="fas fa-file-export"></span></span>
                             <span>
-                                <strong id="ph-backup-title" class="ph-dialog-title">Beállítások mentése</strong>
-                                <small class="ph-dialog-subtitle">Exportálás és importálás JSON-fájlból</small>
+                                <strong id="ph-pt-backup-title" class="ph-pt-dialog-title">Beállítások mentése</strong>
+                                <small class="ph-pt-dialog-subtitle">Exportálás és importálás JSON-fájlból</small>
                             </span>
                         </div>
-                        <button type="button" class="ph-icon-btn ph-dialog-close" id="ph-backup-close"
+                        <button type="button" class="ph-pt-icon-btn ph-pt-dialog-close" id="ph-pt-backup-close"
                                 title="Bezárás" aria-label="Bezárás"><span class="fas fa-times"></span></button>
                     </div>
-                    <div class="ph-dialog-body ph-backup-body">
-                        <section class="ph-backup-section">
-                            <strong class="ph-backup-heading"><span class="fas fa-download"></span> Exportálás</strong>
+                    <div class="ph-pt-dialog-body ph-pt-backup-body">
+                        <section class="ph-pt-backup-section">
+                            <strong class="ph-pt-backup-heading"><span class="fas fa-download"></span> Exportálás</strong>
                             <p>Kapcsolók, egyéni színek, rejtett felhasználók és mentett nézetállapotok letöltése.</p>
-                            <label class="ph-backup-option" data-enabled="false">
-                                <span class="ph-backup-option-copy">Olvasottsági adatok és kek.sh képgaléria mentése is</span>
-                                <span class="ph-backup-option-control">
-                                    <input type="checkbox" id="ph-backup-extra" class="ph-backup-toggle">
-                                    <span class="ph-backup-switch" aria-hidden="true"><span class="ph-backup-switch-knob"></span></span>
-                                    <strong class="ph-backup-option-state" aria-hidden="true">KI</strong>
+                            <label class="ph-pt-backup-option" data-enabled="false">
+                                <span class="ph-pt-backup-option-copy">Olvasottsági adatok és kek.sh képgaléria mentése is</span>
+                                <span class="ph-pt-backup-option-control">
+                                    <input type="checkbox" id="ph-pt-backup-extra" class="ph-pt-backup-toggle">
+                                    <span class="ph-pt-backup-switch" aria-hidden="true"><span class="ph-pt-backup-switch-knob"></span></span>
+                                    <strong class="ph-pt-backup-option-state" aria-hidden="true">KI</strong>
                                 </span>
                             </label>
-                            <label class="ph-backup-option" data-enabled="false">
-                                <span class="ph-backup-option-copy">API-kulcsok és Gist-kapcsolati adatok mentése is</span>
-                                <span class="ph-backup-option-control">
-                                    <input type="checkbox" id="ph-backup-secrets" class="ph-backup-toggle">
-                                    <span class="ph-backup-switch" aria-hidden="true"><span class="ph-backup-switch-knob"></span></span>
-                                    <strong class="ph-backup-option-state" aria-hidden="true">KI</strong>
+                            <label class="ph-pt-backup-option" data-enabled="false">
+                                <span class="ph-pt-backup-option-copy">API-kulcsok és Gist-kapcsolati adatok mentése is</span>
+                                <span class="ph-pt-backup-option-control">
+                                    <input type="checkbox" id="ph-pt-backup-secrets" class="ph-pt-backup-toggle">
+                                    <span class="ph-pt-backup-switch" aria-hidden="true"><span class="ph-pt-backup-switch-knob"></span></span>
+                                    <strong class="ph-pt-backup-option-state" aria-hidden="true">KI</strong>
                                 </span>
                             </label>
-                            <div id="ph-backup-sensitive-warning" class="ph-backup-sensitive-warning" role="note" hidden>
+                            <div id="ph-pt-backup-sensitive-warning" class="ph-pt-backup-sensitive-warning" role="note" hidden>
                                 <span class="fas fa-exclamation-triangle" aria-hidden="true"></span>
-                                <span class="ph-backup-sensitive-copy">
+                                <span class="ph-pt-backup-sensitive-copy">
                                     A fájl a GitHub Gist tokent, Gist ID-t, fájlnevet és a kek.sh API-kulcsot
                                     <strong>titkosítatlanul</strong> tartalmazza. Ne oszd meg, és csak biztonságos helyen tárold!
                                 </span>
                             </div>
-                            <button type="button" id="ph-backup-export"
+                            <button type="button" id="ph-pt-backup-export"
                                     class="btn btn-sm btn-forum btn-primary">
                                 <span class="fas fa-download"></span> Exportálás (.json)
                             </button>
                         </section>
-                        <section class="ph-backup-section">
-                            <strong class="ph-backup-heading"><span class="fas fa-upload"></span> Importálás</strong>
+                        <section class="ph-pt-backup-section">
+                            <strong class="ph-pt-backup-heading"><span class="fas fa-upload"></span> Importálás</strong>
                             <p>Korábban exportált PH Power Tools-fájl betöltése. Az importált beállítások
                                felülírják a jelenlegieket; előtte megerősítést kérünk.</p>
-                            <input type="file" id="ph-backup-file" accept=".json,.txt,application/json,text/plain" hidden>
-                            <button type="button" id="ph-backup-import"
-                                    class="btn btn-sm btn-forum ph-secondary-btn">
+                            <input type="file" id="ph-pt-backup-file" accept=".json,.txt,application/json,text/plain" hidden>
+                            <button type="button" id="ph-pt-backup-import"
+                                    class="btn btn-sm btn-forum ph-pt-secondary-btn">
                                 <span class="fas fa-folder-open"></span> Fájl kiválasztása…
                             </button>
                         </section>
-                        <div class="ph-backup-hint">
+                        <div class="ph-pt-backup-hint">
                             <span class="fas fa-shield-alt"></span>
                             <span>
                                 Az API-/Gist-kulcsok mentése külön kapcsolható.
@@ -1567,10 +1567,10 @@
                             </span>
                         </div>
                     </div>
-                    <div class="ph-dialog-footer">
-                        <span id="ph-backup-status" class="ph-dialog-status ph-backup-status" aria-live="polite"></span>
-                        <div class="ph-dialog-buttons">
-                            <button type="button" id="ph-backup-done" class="btn btn-sm btn-forum ph-secondary-btn">Bezárás</button>
+                    <div class="ph-pt-dialog-footer">
+                        <span id="ph-pt-backup-status" class="ph-pt-dialog-status ph-pt-backup-status" aria-live="polite"></span>
+                        <div class="ph-pt-dialog-buttons">
+                            <button type="button" id="ph-pt-backup-done" class="btn btn-sm btn-forum ph-pt-secondary-btn">Bezárás</button>
                         </div>
                     </div>
                 </div>
@@ -1579,35 +1579,35 @@
         }
 
         // ===== Colorize Colors modal =====
-        if (!document.getElementById('ph-colors-modal')) {
+        if (!document.getElementById('ph-pt-colors-modal')) {
             const modal = document.createElement('div');
-            modal.id = 'ph-colors-modal';
+            modal.id = 'ph-pt-colors-modal';
             modal.className = 'ph-pt-modal';
 
             modal.innerHTML = `
-                <div id="ph-colors-panel" class="ph-pt-dialog ph-colors-dialog"
-                     role="dialog" aria-modal="true" aria-labelledby="ph-colors-title">
-                    <div class="ph-dialog-head">
-                        <div class="ph-dialog-title-wrap">
-                            <span class="ph-dialog-mark"><span class="fas fa-palette"></span></span>
+                <div id="ph-pt-colors-panel" class="ph-pt-dialog ph-pt-colors-dialog"
+                     role="dialog" aria-modal="true" aria-labelledby="ph-pt-colors-title">
+                    <div class="ph-pt-dialog-head">
+                        <div class="ph-pt-dialog-title-wrap">
+                            <span class="ph-pt-dialog-mark"><span class="fas fa-palette"></span></span>
                             <span>
-                                <strong id="ph-colors-title" class="ph-dialog-title">Hozzászólás színek</strong>
-                                <small class="ph-dialog-subtitle">Világos és sötét téma kiemelései</small>
+                                <strong id="ph-pt-colors-title" class="ph-pt-dialog-title">Hozzászólás színek</strong>
+                                <small class="ph-pt-dialog-subtitle">Világos és sötét téma kiemelései</small>
                             </span>
                         </div>
-                        <button type="button" class="ph-icon-btn ph-dialog-close" id="ph-colors-close"
+                        <button type="button" class="ph-pt-icon-btn ph-pt-dialog-close" id="ph-pt-colors-close"
                                 title="Bezárás" aria-label="Bezárás">
                             <span class="fas fa-times"></span>
                         </button>
                     </div>
-                    <div class="ph-dialog-body">
-                        <div id="ph-colors-body"></div>
+                    <div class="ph-pt-dialog-body">
+                        <div id="ph-pt-colors-body"></div>
                     </div>
-                    <div class="ph-dialog-footer">
-                        <span class="ph-dialog-note">A módosítások mentéskor lépnek életbe.</span>
-                        <div class="ph-dialog-buttons">
-                            <button type="button" class="btn btn-sm btn-forum ph-secondary-btn" id="ph-colors-reset">Alaphelyzet</button>
-                            <button type="button" class="btn btn-sm btn-forum btn-primary" id="ph-colors-save">
+                    <div class="ph-pt-dialog-footer">
+                        <span class="ph-pt-dialog-note">A módosítások mentéskor lépnek életbe.</span>
+                        <div class="ph-pt-dialog-buttons">
+                            <button type="button" class="btn btn-sm btn-forum ph-pt-secondary-btn" id="ph-pt-colors-reset">Alaphelyzet</button>
+                            <button type="button" class="btn btn-sm btn-forum btn-primary" id="ph-pt-colors-save">
                                 Mentés
                             </button>
                         </div>
@@ -1618,39 +1618,39 @@
         }
 
         // ===== Újdonságok / változásnapló =====
-        if (!document.getElementById('ph-changelog-modal')) {
+        if (!document.getElementById('ph-pt-changelog-modal')) {
             const changelogEl = document.createElement('div');
-            changelogEl.id = 'ph-changelog-modal';
+            changelogEl.id = 'ph-pt-changelog-modal';
             changelogEl.className = 'ph-pt-modal';
             changelogEl.innerHTML = `
                 <div class="ph-pt-dialog ph-pt-dialog-wide" role="dialog" aria-modal="true"
-                     aria-labelledby="ph-changelog-title">
-                    <div class="ph-dialog-head">
-                        <div class="ph-dialog-title-wrap">
-                            <span class="ph-dialog-mark"><span class="fas fa-list-alt"></span></span>
+                     aria-labelledby="ph-pt-changelog-title">
+                    <div class="ph-pt-dialog-head">
+                        <div class="ph-pt-dialog-title-wrap">
+                            <span class="ph-pt-dialog-mark"><span class="fas fa-list-alt"></span></span>
                             <span>
-                                <strong id="ph-changelog-title" class="ph-dialog-title">Újdonságok</strong>
-                                <small class="ph-dialog-subtitle">PH Power Tools – változásnapló</small>
+                                <strong id="ph-pt-changelog-title" class="ph-pt-dialog-title">Újdonságok</strong>
+                                <small class="ph-pt-dialog-subtitle">PH Power Tools – változásnapló</small>
                             </span>
                         </div>
-                        <button type="button" class="ph-icon-btn ph-dialog-close" id="ph-changelog-close"
+                        <button type="button" class="ph-pt-icon-btn ph-pt-dialog-close" id="ph-pt-changelog-close"
                                 title="Bezárás" aria-label="Bezárás">
                             <span class="fas fa-times"></span>
                         </button>
                     </div>
-                    <div id="ph-changelog-body" class="ph-dialog-body ph-changelog-body"></div>
-                    <div class="ph-dialog-footer ph-changelog-footer">
-                        <div class="ph-changelog-feedback" aria-label="Visszajelzés">
+                    <div id="ph-pt-changelog-body" class="ph-pt-dialog-body ph-pt-changelog-body"></div>
+                    <div class="ph-pt-dialog-footer ph-pt-changelog-footer">
+                        <div class="ph-pt-changelog-feedback" aria-label="Visszajelzés">
                             <span class="fas fa-comment-alt" aria-hidden="true"></span>
-                            <span class="ph-changelog-feedback-title">Észrevétel?</span>
+                            <span class="ph-pt-changelog-feedback-title">Észrevétel?</span>
                             <a href="https://prohardver.hu/tema/prohardver_forum_userscript_hogy_lasd_mikor_neked/friss.html"
                                target="_blank" rel="noopener noreferrer" title="Visszajelzés a fórumban">Fórum</a>
                             <span aria-hidden="true">·</span>
                             <a href="https://github.com/lkristof/userscripts/issues"
                                target="_blank" rel="noopener noreferrer" title="Hibajelentés GitHubon">GitHub</a>
                         </div>
-                        <div class="ph-dialog-buttons">
-                            <button type="button" class="btn btn-sm btn-forum btn-primary" id="ph-changelog-done">
+                        <div class="ph-pt-dialog-buttons">
+                            <button type="button" class="btn btn-sm btn-forum btn-primary" id="ph-pt-changelog-done">
                                 Rendben
                             </button>
                         </div>
@@ -1661,8 +1661,8 @@
         }
 
         function renderColorsModal(palette) {
-            const modal = document.getElementById("ph-colors-modal");
-            const body = modal?.querySelector("#ph-colors-body");
+            const modal = document.getElementById("ph-pt-colors-modal");
+            const body = modal?.querySelector("#ph-pt-colors-body");
             if (!body) return;
 
             const colorizeFields = [
@@ -1687,24 +1687,24 @@
                             : [];
 
             if (!fields.length) {
-                body.innerHTML = `<div class="ph-empty-state">Nincs bekapcsolt színezős funkció.</div>`;
+                body.innerHTML = `<div class="ph-pt-empty-state">Nincs bekapcsolt színezős funkció.</div>`;
                 return;
             }
 
             body.innerHTML = `
-                <div class="ph-color-grid">
+                <div class="ph-pt-colors-grid">
                     ${["light","dark"].map(theme => `
-                        <section class="ph-color-card" data-preview-theme="${theme}">
-                            <div class="ph-color-card-title">
+                        <section class="ph-pt-colors-card" data-preview-theme="${theme}">
+                            <div class="ph-pt-colors-card-title">
                                 <span class="fas ${theme === "light" ? "fa-sun" : "fa-moon"}"></span>
                                 ${theme === "light" ? "Világos" : "Sötét"}
                             </div>
-                            <div class="ph-color-rows">
+                            <div class="ph-pt-colors-rows">
                                 ${fields.map(f => `
-                                    <label class="ph-color-row">
+                                    <label class="ph-pt-colors-row">
                                         <span>${f.label}</span>
                                         <input type="color"
-                                            class="ph-color-input"
+                                            class="ph-pt-colors-input"
                                             data-theme="${theme}"
                                             data-k="${f.key}"
                                             value="${palette?.[theme]?.[f.key] || DEFAULT_COLORIZE_PALETTE[theme][f.key]}">
@@ -1728,7 +1728,7 @@
             });
         }
 
-        const changelogModal = document.getElementById('ph-changelog-modal');
+        const changelogModal = document.getElementById('ph-pt-changelog-modal');
         let changelogClosedOnThisPage = false;
 
         function compareVersions(a, b) {
@@ -1779,7 +1779,7 @@
 
         function openChangelogModal(entries = availableChangelogEntries()) {
             if (!changelogModal) return;
-            const body = changelogModal.querySelector('#ph-changelog-body');
+            const body = changelogModal.querySelector('#ph-pt-changelog-body');
             if (!body) return;
             body.replaceChildren();
 
@@ -1790,14 +1790,14 @@
             }
             for (const entry of entries) {
                 const section = document.createElement('section');
-                section.className = 'ph-changelog-entry';
+                section.className = 'ph-pt-changelog-entry';
                 const heading = document.createElement('h3');
-                heading.className = 'ph-changelog-heading';
+                heading.className = 'ph-pt-changelog-heading';
                 heading.textContent = `v${entry.version} – ${entry.title}`;
                 section.appendChild(heading);
 
                 const items = document.createElement('ul');
-                items.className = 'ph-changelog-items';
+                items.className = 'ph-pt-changelog-items';
                 for (const change of entry.changes) {
                     const item = document.createElement('li');
                     const changeText = String(change);
@@ -1808,14 +1808,14 @@
                     if (typeMatch) {
                         const type = typeMatch[1].toLowerCase();
                         const label = document.createElement('span');
-                        label.className = `ph-changelog-type ph-changelog-type-${type}`;
+                        label.className = `ph-pt-changelog-type ph-pt-changelog-type-${type}`;
                         label.textContent = type.toUpperCase();
                         label.title = { added: 'Új funkció', changed: 'Módosítás', fixed: 'Hibajavítás' }[type];
                         item.appendChild(label);
                     }
 
                     const description = document.createElement('span');
-                    description.className = 'ph-changelog-item-text';
+                    description.className = 'ph-pt-changelog-item-text';
                     description.textContent = typeMatch
                         ? changeText.slice(typeMatch[0].length) : changeText;
                     item.appendChild(description);
@@ -1834,9 +1834,9 @@
             void saveSeenChangelogVersion();
         }
 
-        bindDialogOpener('#ph-open-changelog', openChangelogModal);
-        changelogModal?.querySelector('#ph-changelog-close')?.addEventListener('click', closeChangelogModal);
-        changelogModal?.querySelector('#ph-changelog-done')?.addEventListener('click', closeChangelogModal);
+        bindDialogOpener('#ph-pt-changelog-open', openChangelogModal);
+        changelogModal?.querySelector('#ph-pt-changelog-close')?.addEventListener('click', closeChangelogModal);
+        changelogModal?.querySelector('#ph-pt-changelog-done')?.addEventListener('click', closeChangelogModal);
         changelogModal?.addEventListener('click', event => {
             if (event.target === changelogModal) closeChangelogModal();
         });
@@ -1864,25 +1864,25 @@
             }
         }
 
-        const modal = document.getElementById('ph-secrets-modal');
-        const colorsModal = document.getElementById('ph-colors-modal');
+        const modal = document.getElementById('ph-pt-secrets-modal');
+        const colorsModal = document.getElementById('ph-pt-colors-modal');
 
-        const backupModal = document.getElementById('ph-backup-modal');
-        const backupStatus = backupModal?.querySelector('#ph-backup-status');
-        const backupFileInput = backupModal?.querySelector('#ph-backup-file');
-        const backupExportBtn = backupModal?.querySelector('#ph-backup-export');
-        const backupImportBtn = backupModal?.querySelector('#ph-backup-import');
-        const backupExtraInput = backupModal?.querySelector('#ph-backup-extra');
-        const backupSecretsInput = backupModal?.querySelector('#ph-backup-secrets');
-        const backupSensitiveWarning = backupModal?.querySelector('#ph-backup-sensitive-warning');
+        const backupModal = document.getElementById('ph-pt-backup-modal');
+        const backupStatus = backupModal?.querySelector('#ph-pt-backup-status');
+        const backupFileInput = backupModal?.querySelector('#ph-pt-backup-file');
+        const backupExportBtn = backupModal?.querySelector('#ph-pt-backup-export');
+        const backupImportBtn = backupModal?.querySelector('#ph-pt-backup-import');
+        const backupExtraInput = backupModal?.querySelector('#ph-pt-backup-extra');
+        const backupSecretsInput = backupModal?.querySelector('#ph-pt-backup-secrets');
+        const backupSensitiveWarning = backupModal?.querySelector('#ph-pt-backup-sensitive-warning');
 
         function refreshBackupOptions() {
             for (const input of [backupExtraInput, backupSecretsInput]) {
                 if (!input) continue;
-                const row = input.closest('.ph-backup-option');
+                const row = input.closest('.ph-pt-backup-option');
                 if (!row) continue;
                 row.dataset.enabled = input.checked ? 'true' : 'false';
-                const state = row.querySelector('.ph-backup-option-state');
+                const state = row.querySelector('.ph-pt-backup-option-state');
                 if (state) state.textContent = input.checked ? 'BE' : 'KI';
             }
             if (backupSensitiveWarning) backupSensitiveWarning.hidden = !backupSecretsInput?.checked;
@@ -1906,7 +1906,7 @@
             refreshBackupOptions();
         }
 
-        bindDialogOpener('#ph-open-backup', () => {
+        bindDialogOpener('#ph-pt-backup-open', () => {
             phPtSyncThemeAttr();
             if (backupSecretsInput) backupSecretsInput.checked = false;
             refreshBackupOptions();
@@ -1917,8 +1917,8 @@
         backupModal?.addEventListener('click', event => {
             if (event.target === backupModal) closeBackupModal();
         });
-        backupModal?.querySelector('#ph-backup-close')?.addEventListener('click', closeBackupModal);
-        backupModal?.querySelector('#ph-backup-done')?.addEventListener('click', closeBackupModal);
+        backupModal?.querySelector('#ph-pt-backup-close')?.addEventListener('click', closeBackupModal);
+        backupModal?.querySelector('#ph-pt-backup-done')?.addEventListener('click', closeBackupModal);
 
         backupExportBtn?.addEventListener('click', async () => {
             setBackupBusy(true);
@@ -2050,7 +2050,7 @@
             colorsModal.style.display = "none";
         }
 
-        bindDialogOpener('#ph-open-colors', openColorsModal);
+        bindDialogOpener('#ph-pt-colors-open', openColorsModal);
 
         // háttér katt: zár
         colorsModal?.addEventListener('click', (e) => {
@@ -2058,13 +2058,13 @@
         });
 
         // X katt: zár
-        colorsModal?.querySelector('#ph-colors-close')?.addEventListener('click', (e) => {
+        colorsModal?.querySelector('#ph-pt-colors-close')?.addEventListener('click', (e) => {
             e.preventDefault();
             closeColorsModal();
         });
 
         // Mentés: SETTINGS-be ment + sync flush + reload
-        colorsModal?.querySelector('#ph-colors-save')?.addEventListener('click', async (e) => {
+        colorsModal?.querySelector('#ph-pt-colors-save')?.addEventListener('click', async (e) => {
             e.preventDefault();
 
             const currentSettings = getMergedSettings();
@@ -2086,7 +2086,7 @@
         });
 
         // Alaphelyzet: DEFAULT
-        colorsModal?.querySelector('#ph-colors-reset')?.addEventListener('click', (e) => {
+        colorsModal?.querySelector('#ph-pt-colors-reset')?.addEventListener('click', (e) => {
             e.preventDefault();
 
             renderColorsModal(DEFAULT_COLORIZE_PALETTE);
@@ -2098,8 +2098,8 @@
 
             const s = await loadSecrets();
 
-            const syncIcon = modal.querySelector('#ph-sync-status-icon');
-            const syncState = modal.querySelector('.ph-sync-state');
+            const syncIcon = modal.querySelector('#ph-pt-secrets-sync-status-icon');
+            const syncState = modal.querySelector('.ph-pt-secrets-sync-state');
             if (syncIcon) {
                 const active = !!(
                     (s.gistToken || '').trim() &&
@@ -2116,11 +2116,11 @@
                 }
             }
 
-            modal.querySelector('#ph-secret-gist-token').value = s.gistToken || '';
-            modal.querySelector('#ph-secret-gist-id').value = s.gistId || '';
-            modal.querySelector('#ph-secret-gist-filename').value = s.gistFilename || DEFAULT_GIST_FILENAME;
-            modal.querySelector('#ph-secret-kek-key').value = s.kekShApiKey || '';
-            modal.querySelector('#ph-secret-status').textContent = '';
+            modal.querySelector('#ph-pt-secrets-gist-token').value = s.gistToken || '';
+            modal.querySelector('#ph-pt-secrets-gist-id').value = s.gistId || '';
+            modal.querySelector('#ph-pt-secrets-gist-filename').value = s.gistFilename || DEFAULT_GIST_FILENAME;
+            modal.querySelector('#ph-pt-secrets-kek-key').value = s.kekShApiKey || '';
+            modal.querySelector('#ph-pt-secrets-status').textContent = '';
 
             modal.style.display = 'flex';
         }
@@ -2130,7 +2130,7 @@
             modal.style.display = 'none';
         }
 
-        bindDialogOpener('#ph-open-secrets', openSecretsModal);
+        bindDialogOpener('#ph-pt-secrets-open', openSecretsModal);
 
         // háttérre katt = bezár
         modal?.addEventListener('click', (e) => {
@@ -2138,7 +2138,7 @@
         });
 
         // X gomb = bezár
-        modal?.querySelector('#ph-secrets-close')?.addEventListener('click', (e) => {
+        modal?.querySelector('#ph-pt-secrets-close')?.addEventListener('click', (e) => {
             e.preventDefault();
             closeSecretsModal();
         });
@@ -2171,22 +2171,22 @@
                 }
 
                 // A meglévő dropdown-mechanizmus zárja be a menüt, ne csak a CSS.
-                if (li.querySelector('.ph-power-menu.show')) {
+                if (li.querySelector('.ph-pt-settings-menu.show')) {
                     e.preventDefault();
-                    li.querySelector('.ph-power-btn')?.click();
+                    li.querySelector('.ph-pt-settings-toggle')?.click();
                 }
             });
         }
 
         // mentés
-        modal?.querySelector('#ph-secret-save')?.addEventListener('click', async (e) => {
+        modal?.querySelector('#ph-pt-secrets-save')?.addEventListener('click', async (e) => {
             e.preventDefault();
 
-            const inToken = modal.querySelector('#ph-secret-gist-token');
-            const inId = modal.querySelector('#ph-secret-gist-id');
-            const inFn = modal.querySelector('#ph-secret-gist-filename');
-            const inKek = modal.querySelector('#ph-secret-kek-key');
-            const st = modal.querySelector('#ph-secret-status');
+            const inToken = modal.querySelector('#ph-pt-secrets-gist-token');
+            const inId = modal.querySelector('#ph-pt-secrets-gist-id');
+            const inFn = modal.querySelector('#ph-pt-secrets-gist-filename');
+            const inKek = modal.querySelector('#ph-pt-secrets-kek-key');
+            const st = modal.querySelector('#ph-pt-secrets-status');
 
             await saveSecrets({
                 gistToken: (inToken?.value || '').trim(),
@@ -2200,11 +2200,11 @@
         });
 
         // törlés
-        modal?.querySelector('#ph-secret-clear')?.addEventListener('click', async (e) => {
+        modal?.querySelector('#ph-pt-secrets-clear')?.addEventListener('click', async (e) => {
             e.preventDefault();
             await clearSecrets();
 
-            const st = modal.querySelector('#ph-secret-status');
+            const st = modal.querySelector('#ph-pt-secrets-status');
             if (st) st.textContent = '🗑️ Törölve. Frissítek…';
             setTimeout(() => location.reload(), 250);
         });
@@ -2212,12 +2212,12 @@
         // Egyszerű custom tooltip (csak a mi dropdownunkon belül)
         bindTooltips(li);
 
-        const toggleBtn = li.querySelector('.ph-power-btn');
-        const applyBtn = li.querySelector('.ph-apply-btn');
+        const toggleBtn = li.querySelector('.ph-pt-settings-toggle');
+        const applyBtn = li.querySelector('.ph-pt-settings-apply');
         const menu = li.querySelector('.dropdown-menu');
 
         function resetAccordionHeights() {
-            li.querySelectorAll('.ph-acc-body').forEach(body => {
+            li.querySelectorAll('.ph-pt-settings-accordion-body').forEach(body => {
                 body.style.maxHeight = null;
             });
         }
@@ -2225,7 +2225,7 @@
         function applyAccordionHeights() {
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    li.querySelectorAll('.ph-acc-body.open').forEach(body => {
+                    li.querySelectorAll('.ph-pt-settings-accordion-body.ph-pt-settings-accordion-open').forEach(body => {
                         body.style.maxHeight = body.scrollHeight + "px";
                     });
                 });
@@ -2265,10 +2265,10 @@
 
                 const isDirty = JSON.stringify(draftSettings) !== JSON.stringify(savedSettings);
                 applyBtn.disabled = !isDirty;
-                const dirtyLabel = li.querySelector('.ph-menu-dirty');
+                const dirtyLabel = li.querySelector('.ph-pt-settings-menu-dirty');
                 if (dirtyLabel) {
                     dirtyLabel.textContent = isDirty ? 'Mentetlen módosítások' : 'Nincs mentetlen módosítás';
-                    dirtyLabel.classList.toggle('is-dirty', isDirty);
+                    dirtyLabel.classList.toggle('ph-pt-settings-dirty', isDirty);
                 }
             });
         });
@@ -2288,27 +2288,27 @@
         });
 
         // Accordion toggle (animated)
-        li.querySelectorAll('.ph-acc-header').forEach(header => {
+        li.querySelectorAll('.ph-pt-settings-accordion-header').forEach(header => {
             header.addEventListener('click', (e) => {
 
                 e.stopPropagation();
 
-                const allBodies = li.querySelectorAll('.ph-acc-body');
-                const allHeaders = li.querySelectorAll('.ph-acc-header');
+                const allBodies = li.querySelectorAll('.ph-pt-settings-accordion-body');
+                const allHeaders = li.querySelectorAll('.ph-pt-settings-accordion-header');
 
                 const body = header.nextElementSibling;
-                const isOpen = body.classList.contains('open');
+                const isOpen = body.classList.contains('ph-pt-settings-accordion-open');
 
                 // close all
                 allBodies.forEach(b => {
                     b.style.maxHeight = null;
-                    b.classList.remove('open');
+                    b.classList.remove('ph-pt-settings-accordion-open');
                 });
                 allHeaders.forEach(h => h.setAttribute('aria-expanded', 'false'));
 
                 // open clicked if it wasn't open
                 if (!isOpen) {
-                    body.classList.add('open');
+                    body.classList.add('ph-pt-settings-accordion-open');
                     body.style.maxHeight = body.scrollHeight + "px";
                     header.setAttribute('aria-expanded', 'true');
                 }
@@ -2373,7 +2373,7 @@
                 --ph-ui-shadow: 0 16px 42px rgba(0, 0, 0, 0.44), 0 2px 8px rgba(0, 0, 0, 0.25);
             }
 
-            #ph-power-tools-dropdown {
+            #ph-pt-settings-dropdown {
                 --ph-menu-bg: var(--ph-ui-bg);
                 --ph-menu-fg: var(--ph-ui-fg);
                 --ph-menu-muted: var(--ph-ui-muted);
@@ -2385,7 +2385,7 @@
                 --ph-menu-accent-soft: color-mix(in srgb, var(--ph-ui-accent) 16%, transparent);
                 --ph-menu-shadow: var(--ph-ui-shadow);
             }
-            .ph-power-menu {
+            .ph-pt-settings-menu {
                 width: 306px;
                 min-width: 306px;
                 max-height: min(68vh, 620px);
@@ -2398,15 +2398,15 @@
                 box-shadow: var(--ph-menu-shadow);
             }
             /* A fejléc és a Mentés sor fixen látszik; csak a kapcsolók listája görgethető. */
-            .ph-power-menu.show {
+            .ph-pt-settings-menu.show {
                 display: flex !important;
                 flex-direction: column;
             }
-            .ph-power-menu > .ph-menu-head,
-            .ph-power-menu > .ph-menu-footer {
+            .ph-pt-settings-menu > .ph-pt-settings-menu-head,
+            .ph-pt-settings-menu > .ph-pt-settings-menu-footer {
                 flex: 0 0 auto;
             }
-            .ph-menu-head {
+            .ph-pt-settings-menu-head {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
@@ -2414,23 +2414,23 @@
                 padding: 10px 11px 9px;
                 border-bottom: 1px solid var(--ph-menu-border);
             }
-            .ph-menu-title-wrap,
-            .ph-dialog-title-wrap {
+            .ph-pt-settings-menu-title-wrap,
+            .ph-pt-dialog-title-wrap {
                 min-width: 0;
                 display: flex;
                 align-items: center;
                 gap: 9px;
             }
-            .ph-menu-head > .ph-menu-title-wrap { flex: 1 1 auto; }
-            .ph-menu-head > .ph-menu-actions { flex: 0 0 auto; }
-            .ph-menu-brand-copy {
+            .ph-pt-settings-menu-head > .ph-pt-settings-menu-title-wrap { flex: 1 1 auto; }
+            .ph-pt-settings-menu-head > .ph-pt-settings-menu-actions { flex: 0 0 auto; }
+            .ph-pt-settings-menu-brand-copy {
                 display: flex;
                 flex-direction: column;
                 align-items: flex-start;
                 min-width: 0;
             }
-            .ph-menu-brand-copy .ph-menu-title { white-space: nowrap; }
-            .ph-menu-version-link {
+            .ph-pt-settings-menu-brand-copy .ph-pt-settings-menu-title { white-space: nowrap; }
+            .ph-pt-settings-menu-version-link {
                 display: inline-flex;
                 align-items: center;
                 gap: 4px;
@@ -2451,32 +2451,32 @@
                 -webkit-appearance: none;
                 appearance: none;
             }
-            .ph-menu-version-link .fa-history {
+            .ph-pt-settings-menu-version-link .fa-history {
                 font-size: 9px;
                 flex: 0 0 auto;
             }
-            .ph-menu-version-link span:last-child {
+            .ph-pt-settings-menu-version-link span:last-child {
                 min-width: 0;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
             }
-            .ph-menu-version-link:hover,
-            .ph-menu-version-link:focus-visible {
+            .ph-pt-settings-menu-version-link:hover,
+            .ph-pt-settings-menu-version-link:focus-visible {
                 color: var(--ph-ui-accent-ink);
                 text-decoration: none;
             }
-            .ph-menu-version-link:hover span:last-child,
-            .ph-menu-version-link:focus-visible span:last-child {
+            .ph-pt-settings-menu-version-link:hover span:last-child,
+            .ph-pt-settings-menu-version-link:focus-visible span:last-child {
                 text-decoration: underline;
             }
-            .ph-menu-version-link:focus-visible {
+            .ph-pt-settings-menu-version-link:focus-visible {
                 outline: 2px solid var(--ph-ui-accent-ink);
                 outline-offset: 2px;
                 border-radius: 2px;
             }
-            .ph-menu-mark,
-            .ph-dialog-mark {
+            .ph-pt-settings-menu-mark,
+            .ph-pt-dialog-mark {
                 width: 28px;
                 height: 28px;
                 flex: 0 0 28px;
@@ -2487,32 +2487,32 @@
                 color: var(--ph-ui-accent-ink);
                 background: color-mix(in srgb, var(--ph-ui-accent) 15%, transparent);
             }
-            .ph-menu-title,
-            .ph-dialog-title,
-            .ph-dialog-subtitle {
+            .ph-pt-settings-menu-title,
+            .ph-pt-dialog-title,
+            .ph-pt-dialog-subtitle {
                 display: block;
                 line-height: 1.18;
             }
-            .ph-menu-title,
-            .ph-dialog-title {
+            .ph-pt-settings-menu-title,
+            .ph-pt-dialog-title {
                 font-size: 13px;
                 font-weight: 700;
                 color: var(--ph-ui-fg);
             }
-            .ph-dialog-subtitle {
+            .ph-pt-dialog-subtitle {
                 margin-top: 2px;
                 font-size: 10.5px;
                 color: var(--ph-ui-muted);
                 font-weight: 500;
             }
-            .ph-menu-actions,
-            .ph-dialog-head-actions,
-            .ph-dialog-buttons {
+            .ph-pt-settings-menu-actions,
+            .ph-pt-dialog-head-actions,
+            .ph-pt-dialog-buttons {
                 display: flex;
                 align-items: center;
                 gap: 6px;
             }
-            .ph-icon-btn {
+            .ph-pt-icon-btn {
                 width: 28px;
                 height: 28px;
                 padding: 0;
@@ -2526,17 +2526,17 @@
                 cursor: pointer;
                 transition: background 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms ease;
             }
-            .ph-icon-btn:hover,
-            .ph-icon-btn:focus-visible {
+            .ph-pt-icon-btn:hover,
+            .ph-pt-icon-btn:focus-visible {
                 color: var(--ph-ui-accent-ink);
                 background: color-mix(in srgb, var(--ph-ui-accent) 14%, transparent);
                 border-color: color-mix(in srgb, var(--ph-ui-accent) 38%, transparent);
                 outline: none;
             }
-            .ph-icon-btn:active {
+            .ph-pt-icon-btn:active {
                 transform: scale(0.96);
             }
-            .ph-power-menu > .ph-accordion {
+            .ph-pt-settings-menu > .ph-pt-settings-accordion {
                 flex: 1 1 auto;
                 min-height: 0;
                 padding: 6px;
@@ -2545,7 +2545,7 @@
                 -webkit-overflow-scrolling: touch;
                 scrollbar-width: thin;
             }
-            .ph-acc-group {
+            .ph-pt-settings-accordion-group {
                 position: relative;
                 overflow: hidden;
                 border: 1px solid var(--ph-menu-border);
@@ -2553,13 +2553,13 @@
                 background: var(--ph-menu-soft);
                 transition: border-color 140ms ease;
             }
-            .ph-acc-group + .ph-acc-group {
+            .ph-pt-settings-accordion-group + .ph-pt-settings-accordion-group {
                 margin-top: 6px;
             }
-            .ph-acc-group:has(.ph-acc-header[aria-expanded="true"]) {
+            .ph-pt-settings-accordion-group:has(.ph-pt-settings-accordion-header[aria-expanded="true"]) {
                 border-color: color-mix(in srgb, var(--ph-menu-accent) 34%, var(--ph-menu-border));
             }
-            .ph-acc-group:has(.ph-acc-header[aria-expanded="true"])::before {
+            .ph-pt-settings-accordion-group:has(.ph-pt-settings-accordion-header[aria-expanded="true"])::before {
                 content: '';
                 position: absolute;
                 z-index: 2;
@@ -2573,7 +2573,7 @@
                 border-radius: 8px 0 0 8px;
                 pointer-events: none;
             }
-            .ph-acc-header {
+            .ph-pt-settings-accordion-header {
                 width: 100%;
                 border: 0;
                 padding: 7px 9px;
@@ -2591,17 +2591,17 @@
                 border-radius: 0;
                 transition: background 140ms ease, color 140ms ease;
             }
-            .ph-acc-header:hover,
-            .ph-acc-header:focus-visible {
+            .ph-pt-settings-accordion-header:hover,
+            .ph-pt-settings-accordion-header:focus-visible {
                 color: var(--ph-menu-fg);
                 background: var(--ph-menu-hover);
                 outline: none;
             }
-            .ph-acc-header[aria-expanded="true"] {
+            .ph-pt-settings-accordion-header[aria-expanded="true"] {
                 color: var(--ph-menu-fg);
                 background: color-mix(in srgb, var(--ph-ui-accent) 11%, var(--ph-menu-bg));
             }
-            .ph-acc-arrow {
+            .ph-pt-settings-accordion-arrow {
                 width: 18px;
                 height: 18px;
                 display: inline-flex;
@@ -2612,25 +2612,25 @@
                 font-size: 9px;
                 transition: transform 180ms ease, background 140ms ease;
             }
-            .ph-acc-header[aria-expanded="true"] .ph-acc-arrow {
+            .ph-pt-settings-accordion-header[aria-expanded="true"] .ph-pt-settings-accordion-arrow {
                 color: var(--ph-menu-accent-text);
                 background: color-mix(in srgb, var(--ph-menu-accent) 16%, transparent);
                 transform: rotate(180deg);
             }
-            .ph-acc-body {
+            .ph-pt-settings-accordion-body {
                 max-height: 0;
                 overflow: hidden;
                 border-top: 0 solid transparent;
                 transition: max-height 230ms cubic-bezier(0.4, 0, 0.2, 1);
             }
-            .ph-acc-body.open {
+            .ph-pt-settings-accordion-body.ph-pt-settings-accordion-open {
                 border-top-width: 1px;
                 border-top-color: var(--ph-menu-border);
             }
-            .ph-setting-list {
+            .ph-pt-settings-list {
                 padding: 3px 5px 5px;
             }
-            .ph-setting-row.dropdown-item {
+            .ph-pt-settings-row.dropdown-item {
                 width: 100%;
                 min-height: 34px;
                 margin: 1px 0;
@@ -2648,23 +2648,23 @@
                 box-shadow: none !important;
                 transition: background 120ms ease;
             }
-            .ph-setting-row.dropdown-item:hover,
-            .ph-setting-row.dropdown-item:focus-visible {
+            .ph-pt-settings-row.dropdown-item:hover,
+            .ph-pt-settings-row.dropdown-item:focus-visible {
                 background: var(--ph-menu-hover) !important;
                 outline: none;
             }
-            .ph-setting-copy {
+            .ph-pt-settings-copy {
                 min-width: 0;
                 display: flex;
                 align-items: center;
             }
-            .ph-setting-label {
+            .ph-pt-settings-label {
                 min-width: 0;
                 font-size: 12.5px;
                 font-weight: 500;
                 line-height: 1.18;
             }
-            .ph-toggle-state {
+            .ph-pt-settings-toggle-state {
                 position: relative;
                 width: 30px;
                 height: 18px;
@@ -2676,7 +2676,7 @@
                 background: color-mix(in srgb, var(--ph-menu-muted) 28%, transparent);
                 transition: background 160ms ease, box-shadow 160ms ease;
             }
-            .ph-switch-knob {
+            .ph-pt-settings-switch-knob {
                 width: 14px;
                 height: 14px;
                 border-radius: 50%;
@@ -2685,14 +2685,14 @@
                 transform: translateX(0);
                 transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1);
             }
-            .ph-setting-row[data-active="true"] .ph-toggle-state {
+            .ph-pt-settings-row[data-active="true"] .ph-pt-settings-toggle-state {
                 background: var(--ph-menu-accent);
                 box-shadow: 0 0 0 2px var(--ph-menu-accent-soft);
             }
-            .ph-setting-row[data-active="true"] .ph-switch-knob {
+            .ph-pt-settings-row[data-active="true"] .ph-pt-settings-switch-knob {
                 transform: translateX(12px);
             }
-            .ph-menu-footer {
+            .ph-pt-settings-menu-footer {
                 min-height: 44px;
                 padding: 7px 9px;
                 display: flex;
@@ -2702,18 +2702,18 @@
                 border-top: 1px solid var(--ph-menu-border);
                 background: color-mix(in srgb, var(--ph-menu-bg) 95%, var(--ph-menu-fg));
             }
-            .ph-menu-dirty {
+            .ph-pt-settings-menu-dirty {
                 min-width: 0;
                 font-size: 10.5px;
                 color: var(--ph-menu-muted);
                 transition: color 140ms ease;
             }
-            .ph-menu-dirty.is-dirty {
+            .ph-pt-settings-menu-dirty.ph-pt-settings-dirty {
                 color: var(--ph-menu-accent-text);
                 font-weight: 600;
             }
-            .ph-apply-btn,
-            .ph-dialog-buttons .btn {
+            .ph-pt-settings-apply,
+            .ph-pt-dialog-buttons .btn {
                 flex: 0 0 auto;
                 min-width: 78px;
                 min-height: 30px;
@@ -2723,7 +2723,7 @@
                 gap: 5px;
                 border-radius: 7px;
             }
-            .ph-apply-btn:disabled {
+            .ph-pt-settings-apply:disabled {
                 cursor: default;
                 opacity: 0.45;
             }
@@ -2754,7 +2754,7 @@
             .ph-pt-dialog-wide {
                 width: min(590px, calc(100vw - 28px));
             }
-            .ph-dialog-head {
+            .ph-pt-dialog-head {
                 min-height: 50px;
                 padding: 10px 12px;
                 display: flex;
@@ -2763,12 +2763,12 @@
                 gap: 10px;
                 border-bottom: 1px solid var(--ph-ui-border);
             }
-            .ph-dialog-body {
+            .ph-pt-dialog-body {
                 min-height: 0;
                 padding: 12px;
                 overflow: auto;
             }
-            .ph-dialog-footer {
+            .ph-pt-dialog-footer {
                 min-height: 46px;
                 padding: 8px 10px;
                 display: flex;
@@ -2777,42 +2777,42 @@
                 border-top: 1px solid var(--ph-ui-border);
                 background: color-mix(in srgb, var(--ph-ui-bg) 95%, var(--ph-ui-fg));
             }
-            .ph-dialog-note,
-            .ph-dialog-status {
+            .ph-pt-dialog-note,
+            .ph-pt-dialog-status {
                 font-size: 10.5px;
             }
-            .ph-dialog-status {
+            .ph-pt-dialog-status {
                 color: var(--ph-ui-accent-ink);
                 font-weight: 600;
             }
-            .ph-dialog-note {
+            .ph-pt-dialog-note {
                 color: var(--ph-ui-muted);
                 margin-left: auto;
             }
-            .ph-dialog-buttons {
+            .ph-pt-dialog-buttons {
                 flex: 0 0 auto;
             }
             .ph-pt-dialog .btn {
                 border-radius: 7px;
             }
-            .ph-power-menu .btn-primary,
+            .ph-pt-settings-menu .btn-primary,
             .ph-pt-dialog .btn-primary {
                 color: var(--ph-ui-accent-fg) !important;
                 background: var(--ph-ui-accent) !important;
                 border-color: var(--ph-ui-accent) !important;
             }
-            .ph-secondary-btn {
+            .ph-pt-secondary-btn {
                 color: var(--ph-ui-fg) !important;
                 background: var(--ph-ui-soft) !important;
                 border-color: var(--ph-ui-border) !important;
             }
-            .ph-secondary-btn:hover,
-            .ph-secondary-btn:focus-visible {
+            .ph-pt-secondary-btn:hover,
+            .ph-pt-secondary-btn:focus-visible {
                 color: var(--ph-ui-accent-ink) !important;
                 background: color-mix(in srgb, var(--ph-ui-accent) 12%, transparent) !important;
                 border-color: color-mix(in srgb, var(--ph-ui-accent) 34%, transparent) !important;
             }
-            .ph-sync-state {
+            .ph-pt-secrets-sync-state {
                 height: 26px;
                 padding: 0 8px;
                 display: inline-flex;
@@ -2825,23 +2825,23 @@
                 font-size: 10.5px;
                 font-weight: 600;
             }
-            #ph-sync-status-icon {
+            #ph-pt-secrets-sync-status-icon {
                 width: 8px;
                 height: 8px;
                 display: inline-block;
                 border-radius: 999px;
                 box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 10%, transparent);
             }
-            .ph-field-grid {
+            .ph-pt-field-grid {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 gap: 10px;
             }
-            .ph-field {
+            .ph-pt-field {
                 min-width: 0;
                 margin: 0;
             }
-            .ph-field-label {
+            .ph-pt-field-label {
                 min-height: 18px;
                 display: flex;
                 align-items: center;
@@ -2853,13 +2853,13 @@
                 font-weight: 700;
                 letter-spacing: 0.02em;
             }
-            .ph-field-help {
+            .ph-pt-field-help {
                 color: var(--ph-ui-accent-ink) !important;
                 font-size: 10px;
                 font-weight: 600;
                 text-decoration: none !important;
             }
-            .ph-field-input.form-control {
+            .ph-pt-field-input.form-control {
                 height: 33px;
                 padding: 5px 8px;
                 color: var(--ph-ui-fg);
@@ -2868,31 +2868,31 @@
                 border-radius: 7px;
                 box-shadow: none;
             }
-            .ph-field-input.form-control:focus {
+            .ph-pt-field-input.form-control:focus {
                 border-color: var(--ph-ui-accent-ink);
                 box-shadow: 0 0 0 2px color-mix(in srgb, var(--ph-ui-accent) 16%, transparent);
             }
-            .ph-color-grid {
+            .ph-pt-colors-grid {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
                 gap: 10px;
             }
-            .ph-color-card {
+            .ph-pt-colors-card {
                 overflow: hidden;
                 border-radius: 10px;
                 border: 1px solid rgba(0,0,0,0.12);
             }
-            .ph-color-card[data-preview-theme="light"] {
+            .ph-pt-colors-card[data-preview-theme="light"] {
                 color: #212529;
                 background: #fff;
                 border-color: rgba(0,0,0,0.12);
             }
-            .ph-color-card[data-preview-theme="dark"] {
+            .ph-pt-colors-card[data-preview-theme="dark"] {
                 color: #f1f1f1;
                 background: #2b2b2b;
                 border-color: rgba(255,255,255,0.14);
             }
-            .ph-color-card-title {
+            .ph-pt-colors-card-title {
                 padding: 8px 9px;
                 display: flex;
                 align-items: center;
@@ -2902,10 +2902,10 @@
                 font-size: 11.5px;
                 font-weight: 700;
             }
-            .ph-color-rows {
+            .ph-pt-colors-rows {
                 padding: 5px 7px;
             }
-            .ph-color-row {
+            .ph-pt-colors-row {
                 min-height: 32px;
                 margin: 0;
                 padding: 3px 2px;
@@ -2915,10 +2915,10 @@
                 gap: 8px;
                 font-size: 11.5px;
             }
-            .ph-color-row + .ph-color-row {
+            .ph-pt-colors-row + .ph-pt-colors-row {
                 border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent);
             }
-            .ph-color-input {
+            .ph-pt-colors-input {
                 width: 38px;
                 height: 24px;
                 padding: 0;
@@ -2929,19 +2929,19 @@
             }
 
             /* Újdonságok / changelog. */
-            #ph-changelog-modal .ph-changelog-footer {
+            #ph-pt-changelog-modal .ph-pt-changelog-footer {
                 flex-direction: row;
                 align-items: center;
                 justify-content: space-between;
                 gap: 10px;
                 padding: 8px 12px;
             }
-            #ph-changelog-modal .ph-changelog-footer .ph-dialog-buttons {
+            #ph-pt-changelog-modal .ph-pt-changelog-footer .ph-pt-dialog-buttons {
                 flex: 0 0 auto;
                 margin-left: auto;
                 justify-content: flex-end;
             }
-            #ph-changelog-modal .ph-changelog-feedback {
+            #ph-pt-changelog-modal .ph-pt-changelog-feedback {
                 display: flex;
                 flex: 1 1 auto;
                 flex-wrap: wrap;
@@ -2952,40 +2952,40 @@
                 font-size: 11.5px;
                 line-height: 1.35;
             }
-            #ph-changelog-modal .ph-changelog-feedback > .fas {
+            #ph-pt-changelog-modal .ph-pt-changelog-feedback > .fas {
                 font-size: 11px;
             }
-            #ph-changelog-modal .ph-changelog-feedback-title {
+            #ph-pt-changelog-modal .ph-pt-changelog-feedback-title {
                 color: var(--ph-ui-fg);
                 font-weight: 700;
             }
-            #ph-changelog-modal .ph-changelog-feedback a {
+            #ph-pt-changelog-modal .ph-pt-changelog-feedback a {
                 color: var(--ph-ui-accent-ink);
                 font-weight: 600;
             }
-            #ph-changelog-modal .ph-changelog-feedback a:focus-visible {
+            #ph-pt-changelog-modal .ph-pt-changelog-feedback a:focus-visible {
                 outline: 2px solid var(--ph-ui-accent-ink);
                 outline-offset: 2px;
                 border-radius: 2px;
             }
-            #ph-changelog-modal .ph-changelog-body {
+            #ph-pt-changelog-modal .ph-pt-changelog-body {
                 display: grid;
                 align-content: start;
                 gap: 10px;
             }
-            #ph-changelog-modal .ph-changelog-entry {
+            #ph-pt-changelog-modal .ph-pt-changelog-entry {
                 padding: 12px 13px;
                 border: 1px solid var(--ph-ui-border);
                 border-radius: 10px;
                 background: var(--ph-ui-soft);
             }
-            #ph-changelog-modal .ph-changelog-heading {
+            #ph-pt-changelog-modal .ph-pt-changelog-heading {
                 margin: 0 0 8px;
                 color: var(--ph-ui-fg);
                 font-size: 13px;
                 font-weight: 700;
             }
-            #ph-changelog-modal .ph-changelog-items {
+            #ph-pt-changelog-modal .ph-pt-changelog-items {
                 margin: 0;
                 padding: 0;
                 list-style: none;
@@ -2993,18 +2993,18 @@
                 font-size: 12px;
                 line-height: 1.55;
             }
-            #ph-changelog-modal .ph-changelog-items li {
+            #ph-pt-changelog-modal .ph-pt-changelog-items li {
                 display: flex;
                 align-items: flex-start;
                 gap: 8px;
             }
-            #ph-changelog-modal .ph-changelog-items li + li { margin-top: 8px; }
-            #ph-changelog-modal .ph-changelog-item-text {
+            #ph-pt-changelog-modal .ph-pt-changelog-items li + li { margin-top: 8px; }
+            #ph-pt-changelog-modal .ph-pt-changelog-item-text {
                 min-width: 0;
                 flex: 1 1 auto;
                 overflow-wrap: anywhere;
             }
-            #ph-changelog-modal .ph-changelog-type {
+            #ph-pt-changelog-modal .ph-pt-changelog-type {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -3020,43 +3020,43 @@
                 letter-spacing: 0.03em;
                 white-space: nowrap;
             }
-            #ph-changelog-modal .ph-changelog-type-added {
+            #ph-pt-changelog-modal .ph-pt-changelog-type-added {
                 color: #136342;
                 background: #e7f4eb;
                 border-color: #b9ddc7;
             }
-            #ph-changelog-modal .ph-changelog-type-fixed {
+            #ph-pt-changelog-modal .ph-pt-changelog-type-fixed {
                 color: #8e4c0a;
                 background: #fff0da;
                 border-color: #edd1a8;
             }
-            #ph-changelog-modal .ph-changelog-type-changed {
+            #ph-pt-changelog-modal .ph-pt-changelog-type-changed {
                 color: #1b57a2;
                 background: #e8f1ff;
                 border-color: #bfd4f3;
             }
-            body[data-theme="dark"] #ph-changelog-modal .ph-changelog-type-added {
+            body[data-theme="dark"] #ph-pt-changelog-modal .ph-pt-changelog-type-added {
                 color: #a5f4c7;
                 background: rgba(30, 160, 94, 0.18);
                 border-color: rgba(100, 230, 155, 0.35);
             }
-            body[data-theme="dark"] #ph-changelog-modal .ph-changelog-type-fixed {
+            body[data-theme="dark"] #ph-pt-changelog-modal .ph-pt-changelog-type-fixed {
                 color: #ffd195;
                 background: rgba(217, 129, 25, 0.18);
                 border-color: rgba(243, 171, 86, 0.35);
             }
-            body[data-theme="dark"] #ph-changelog-modal .ph-changelog-type-changed {
+            body[data-theme="dark"] #ph-pt-changelog-modal .ph-pt-changelog-type-changed {
                 color: #bdd5ff;
                 background: rgba(67, 119, 221, 0.19);
                 border-color: rgba(139, 173, 255, 0.35);
             }
 
             /* Beállítások importálása / exportálása. */
-            .ph-backup-body {
+            .ph-pt-backup-body {
                 display: grid;
                 gap: 10px;
             }
-            .ph-backup-section {
+            .ph-pt-backup-section {
                 display: flex;
                 flex-direction: column;
                 align-items: flex-start;
@@ -3066,24 +3066,24 @@
                 border-radius: 10px;
                 background: var(--ph-ui-soft);
             }
-            .ph-backup-heading {
+            .ph-pt-backup-heading {
                 display: flex;
                 align-items: center;
                 gap: 7px;
                 font-size: 12px;
                 color: var(--ph-ui-fg);
             }
-            .ph-backup-heading .fas {
+            .ph-pt-backup-heading .fas {
                 color: var(--ph-ui-accent-ink);
             }
-            .ph-backup-section p {
+            .ph-pt-backup-section p {
                 margin: 0;
                 font-size: 11.5px;
                 line-height: 1.45;
                 color: var(--ph-ui-muted);
             }
             /* Látható, billentyűzettel is vezérelhető BE/KI kapcsolók. */
-            .ph-backup-option {
+            .ph-pt-backup-option {
                 width: 100%;
                 min-height: 43px;
                 display: flex;
@@ -3099,24 +3099,24 @@
                 cursor: pointer;
                 box-sizing: border-box;
             }
-            .ph-backup-option[data-enabled="true"] {
+            .ph-pt-backup-option[data-enabled="true"] {
                 border-color: color-mix(in srgb, var(--ph-ui-accent) 65%, var(--ph-ui-border));
                 background: color-mix(in srgb, var(--ph-ui-accent) 8%, var(--ph-ui-bg));
             }
-            .ph-backup-option-copy {
+            .ph-pt-backup-option-copy {
                 flex: 1 1 auto;
                 font-size: 11.5px;
                 font-weight: 600;
                 line-height: 1.35;
             }
-            .ph-backup-option-control {
+            .ph-pt-backup-option-control {
                 position: relative;
                 display: inline-flex;
                 align-items: center;
                 gap: 8px;
                 flex: 0 0 auto;
             }
-            .ph-backup-toggle {
+            .ph-pt-backup-toggle {
                 position: absolute !important;
                 inset: 0;
                 opacity: 0 !important;
@@ -3126,7 +3126,7 @@
                 cursor: pointer;
                 z-index: 1;
             }
-            .ph-backup-switch {
+            .ph-pt-backup-switch {
                 width: 34px;
                 height: 20px;
                 display: inline-flex;
@@ -3138,7 +3138,7 @@
                 transition: background 160ms ease;
                 pointer-events: none;
             }
-            .ph-backup-switch-knob {
+            .ph-pt-backup-switch-knob {
                 width: 14px;
                 height: 14px;
                 border-radius: 50%;
@@ -3147,17 +3147,17 @@
                 transform: translateX(0);
                 transition: transform 160ms ease;
             }
-            .ph-backup-toggle:checked + .ph-backup-switch {
+            .ph-pt-backup-toggle:checked + .ph-pt-backup-switch {
                 background: var(--ph-ui-accent);
             }
-            .ph-backup-toggle:checked + .ph-backup-switch .ph-backup-switch-knob {
+            .ph-pt-backup-toggle:checked + .ph-pt-backup-switch .ph-pt-backup-switch-knob {
                 transform: translateX(14px);
             }
-            .ph-backup-toggle:focus-visible + .ph-backup-switch {
+            .ph-pt-backup-toggle:focus-visible + .ph-pt-backup-switch {
                 outline: 2px solid var(--ph-ui-accent-ink);
                 outline-offset: 3px;
             }
-            .ph-backup-option-state {
+            .ph-pt-backup-option-state {
                 min-width: 22px;
                 font-size: 11px;
                 font-weight: 800;
@@ -3165,14 +3165,14 @@
                 color: var(--ph-ui-muted);
                 letter-spacing: .03em;
             }
-            .ph-backup-option[data-enabled="true"] .ph-backup-option-state {
+            .ph-pt-backup-option[data-enabled="true"] .ph-pt-backup-option-state {
                 color: var(--ph-ui-accent-ink);
             }
-            .ph-backup-option:has(.ph-backup-toggle:disabled) {
+            .ph-pt-backup-option:has(.ph-pt-backup-toggle:disabled) {
                 opacity: .55;
                 cursor: default;
             }
-            .ph-backup-sensitive-warning {
+            .ph-pt-backup-sensitive-warning {
                 display: flex;
                 align-items: flex-start;
                 gap: 7px;
@@ -3184,26 +3184,26 @@
                 font-size: 11px;
                 line-height: 1.45;
             }
-            .ph-backup-sensitive-warning[hidden] {
+            .ph-pt-backup-sensitive-warning[hidden] {
                 display: none !important;
             }
-            .ph-backup-sensitive-warning .fas {
+            .ph-pt-backup-sensitive-warning .fas {
                 flex: 0 0 auto;
                 color: var(--ph-ui-warning);
                 margin-top: 2px;
             }
-            .ph-backup-sensitive-copy {
+            .ph-pt-backup-sensitive-copy {
                 flex: 1 1 auto;
                 min-width: 0;
                 overflow-wrap: break-word;
             }
-            .ph-backup-section .btn {
+            .ph-pt-backup-section .btn {
                 min-height: 30px;
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
             }
-            .ph-backup-hint {
+            .ph-pt-backup-hint {
                 display: flex;
                 align-items: flex-start;
                 gap: 7px;
@@ -3211,32 +3211,32 @@
                 line-height: 1.4;
                 color: var(--ph-ui-muted);
             }
-            .ph-backup-hint .fas {
+            .ph-pt-backup-hint .fas {
                 margin-top: 2px;
             }
-            .ph-backup-status {
+            .ph-pt-backup-status {
                 flex: 1 1 auto;
                 min-width: 0;
                 overflow-wrap: anywhere;
             }
 
             /* Rejtett felhasználók szerkesztő. */
-            .ph-editor-overlay {
+            .ph-pt-hidden-users-overlay {
                 display: flex;
             }
-            .ph-editor-panel {
+            .ph-pt-hidden-users-panel {
                 width: min(620px, calc(100vw - 28px));
             }
-            .dual-list-container {
+            .ph-pt-hidden-users-dual-list-container {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
                 align-items: stretch;
                 gap: 8px;
             }
-            .dual-list-column {
+            .ph-pt-hidden-users-dual-list-column {
                 min-width: 0;
             }
-            .dual-list-label {
+            .ph-pt-hidden-users-dual-list-label {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
@@ -3248,7 +3248,7 @@
                 text-transform: uppercase;
                 letter-spacing: 0.04em;
             }
-            .dual-list {
+            .ph-pt-hidden-users-dual-list {
                 min-height: 170px;
                 max-height: 300px;
                 padding: 5px;
@@ -3258,7 +3258,7 @@
                 background: var(--ph-ui-soft);
                 scrollbar-width: thin;
             }
-            .dual-list:empty::after {
+            .ph-pt-hidden-users-dual-list:empty::after {
                 content: 'Nincs elem';
                 display: block;
                 padding: 14px 8px;
@@ -3266,7 +3266,7 @@
                 font-size: 11px;
                 text-align: center;
             }
-            .dual-list-item {
+            .ph-pt-hidden-users-dual-list-item {
                 display: flex;
                 align-items: center;
                 gap: 7px;
@@ -3281,7 +3281,7 @@
                 line-height: 1.2;
                 transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
             }
-            .dual-list-avatar {
+            .ph-pt-hidden-users-dual-list-avatar {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -3296,47 +3296,47 @@
                 box-sizing: border-box;
                 font-size: 11px;
             }
-            .dual-list-avatar img {
+            .ph-pt-hidden-users-dual-list-avatar img {
                 width: 100%;
                 height: 100%;
                 object-fit: contain;
             }
-            .dual-list-avatar:has(img) > .fas { display: none; }
-            .dual-list-user-name {
+            .ph-pt-hidden-users-dual-list-avatar:has(img) > .fas { display: none; }
+            .ph-pt-hidden-users-dual-list-user-name {
                 flex: 1;
                 min-width: 0;
                 overflow-wrap: anywhere;
             }
-            .dual-list-item + .dual-list-item {
+            .ph-pt-hidden-users-dual-list-item + .ph-pt-hidden-users-dual-list-item {
                 margin-top: 3px;
             }
-            .dual-list-item:hover {
+            .ph-pt-hidden-users-dual-list-item:hover {
                 border-color: color-mix(in srgb, var(--ph-ui-accent) 28%, transparent);
                 background: color-mix(in srgb, var(--ph-ui-accent) 8%, var(--ph-ui-bg));
             }
-            .dual-list-item.selected {
+            .ph-pt-hidden-users-dual-list-item.ph-pt-hidden-users-selected {
                 color: var(--ph-ui-accent-fg);
                 background: var(--ph-ui-accent);
                 border-color: var(--ph-ui-accent);
             }
-            .dual-list-buttons {
+            .ph-pt-hidden-users-dual-list-buttons {
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
                 gap: 6px;
             }
-            .ph-dual-move {
+            .ph-pt-hidden-users-move {
                 width: 34px;
                 height: 34px;
             }
-            .ph-dual-mobile {
+            .ph-pt-hidden-users-mobile {
                 display: none;
             }
-            .ph-hidden-summary {
+            .ph-pt-hidden-users-summary {
                 margin-left: 0;
                 margin-right: auto;
             }
-            .ph-empty-state {
+            .ph-pt-empty-state {
                 padding: 18px 10px;
                 color: var(--ph-ui-muted);
                 background: var(--ph-ui-soft);
@@ -3345,11 +3345,11 @@
                 font-size: 11.5px;
                 text-align: center;
             }
-            .editor-buttons {
+            .ph-pt-hidden-users-editor-buttons {
                 margin-left: auto;
             }
 
-            .ph-tooltip {
+            .ph-pt-tooltip {
                 white-space: pre-line;
                 hyphens: auto;
                 overflow-wrap: break-word;
@@ -3367,7 +3367,7 @@
                 pointer-events: none;
                 max-width: min(320px, calc(100vw - 24px));
             }
-            .ph-tooltip-icon {
+            .ph-pt-tooltip-icon {
                 margin-left: 5px;
                 color: var(--ph-menu-muted);
                 cursor: help;
@@ -3375,12 +3375,12 @@
             }
 
             @media (max-width: 991.98px) {
-                .ph-power-btn + .dropdown-menu {
+                .ph-pt-settings-toggle + .dropdown-menu {
                     display: none !important;
                     position: absolute !important;
                     left: 0 !important;
                 }
-                .ph-power-btn + .dropdown-menu.show {
+                .ph-pt-settings-toggle + .dropdown-menu.show {
                     display: flex !important;
                     flex-direction: column;
                 }
@@ -3394,7 +3394,7 @@
                 ul.navbar-nav.navbar-buttons::-webkit-scrollbar {
                     display: none;
                 }
-                #ph-power-tools-dropdown .dropdown-menu.ph-power-menu {
+                #ph-pt-settings-dropdown .dropdown-menu.ph-pt-settings-menu {
                     position: fixed !important;
                     width: auto !important;
                     min-width: 0 !important;
@@ -3405,26 +3405,26 @@
                     z-index: 2000 !important;
                 }
                 .ph-pt-modal { z-index: 100050 !important; }
-                .ph-tooltip { z-index: 100060 !important; }
-                #header-sticky:has(#ph-power-tools-dropdown .ph-power-menu.show) {
+                .ph-pt-tooltip { z-index: 100060 !important; }
+                #header-sticky:has(#ph-pt-settings-dropdown .ph-pt-settings-menu.show) {
                     z-index: 100030 !important;
                     overflow: visible !important;
                 }
-                #header-sticky:has(#ph-power-tools-dropdown .ph-power-menu.show) .navbar-buttons {
+                #header-sticky:has(#ph-pt-settings-dropdown .ph-pt-settings-menu.show) .navbar-buttons {
                     overflow: visible !important;
                 }
-                #header-sticky #ph-power-tools-dropdown:has(> .ph-power-menu.show) {
+                #header-sticky #ph-pt-settings-dropdown:has(> .ph-pt-settings-menu.show) {
                     position: relative !important;
                     z-index: 100031 !important;
                 }
-                .ph-setting-row.dropdown-item {
+                .ph-pt-settings-row.dropdown-item {
                     min-height: 40px;
                     padding: 8px;
                 }
             }
             @media (max-width: 575.98px) {
                 /* A mobilos alsó navigáció fölött maradjon a Mentés gomb. */
-                #ph-power-tools-dropdown .dropdown-menu.ph-power-menu {
+                #ph-pt-settings-dropdown .dropdown-menu.ph-pt-settings-menu {
                     max-height: calc(100dvh - 108px - env(safe-area-inset-bottom, 0px)) !important;
                 }
                 .ph-pt-modal {
@@ -3437,50 +3437,50 @@
                 }
                 .ph-pt-dialog,
                 .ph-pt-dialog-wide,
-                .ph-editor-panel {
+                .ph-pt-hidden-users-panel {
                     width: 100%;
                     max-height: calc(100dvh - 16px);
                     border-radius: 14px !important;
                 }
-                .ph-field-grid {
+                .ph-pt-field-grid {
                     grid-template-columns: 1fr;
                 }
-                .ph-color-grid {
+                .ph-pt-colors-grid {
                     grid-template-columns: repeat(2, minmax(0, 1fr));
                     gap: 6px;
                 }
-                .ph-colors-dialog .ph-dialog-body,
-                .ph-editor-panel .ph-dialog-body {
+                .ph-pt-colors-dialog .ph-pt-dialog-body,
+                .ph-pt-hidden-users-panel .ph-pt-dialog-body {
                     padding: 8px;
                 }
-                .ph-color-card-title {
+                .ph-pt-colors-card-title {
                     padding: 6px;
                     gap: 4px;
                     font-size: 10.5px;
                 }
-                .ph-color-rows {
+                .ph-pt-colors-rows {
                     padding: 4px;
                 }
-                .ph-color-row {
+                .ph-pt-colors-row {
                     min-height: 30px;
                     padding: 2px 0;
                     gap: 4px;
                     font-size: 10.5px;
                 }
-                .ph-color-row > span {
+                .ph-pt-colors-row > span {
                     min-width: 0;
                     overflow-wrap: anywhere;
                 }
-                .ph-color-input {
+                .ph-pt-colors-input {
                     width: 32px;
                     height: 22px;
                     flex: 0 0 32px;
                 }
-                .ph-dialog-footer {
+                .ph-pt-dialog-footer {
                     flex-wrap: nowrap;
                     gap: 6px;
                 }
-                .ph-dialog-note {
+                .ph-pt-dialog-note {
                     flex: 1 1 auto;
                     min-width: 0;
                     width: auto;
@@ -3489,37 +3489,37 @@
                     font-size: 10px;
                     line-height: 1.2;
                 }
-                .ph-dialog-status:empty {
+                .ph-pt-dialog-status:empty {
                     display: none;
                 }
-                .ph-dialog-buttons {
+                .ph-pt-dialog-buttons {
                     flex: 0 0 auto;
                     margin-left: 0;
                     gap: 4px;
                 }
-                .ph-dialog-footer .btn {
+                .ph-pt-dialog-footer .btn {
                     min-width: 78px;
                     min-height: 30px;
                 }
-                .dual-list-container {
+                .ph-pt-hidden-users-dual-list-container {
                     grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
                     gap: 5px;
                 }
-                .dual-list-buttons {
+                .ph-pt-hidden-users-dual-list-buttons {
                     flex-direction: column;
                     gap: 5px;
                 }
-                .ph-dual-desktop {
+                .ph-pt-hidden-users-desktop {
                     display: inline-block;
                 }
-                .ph-dual-mobile {
+                .ph-pt-hidden-users-mobile {
                     display: none;
                 }
-                .ph-dual-move {
+                .ph-pt-hidden-users-move {
                     width: 30px;
                     height: 30px;
                 }
-                .dual-list-label {
+                .ph-pt-hidden-users-dual-list-label {
                     min-height: 28px;
                     align-items: flex-end;
                     margin-bottom: 4px;
@@ -3528,37 +3528,37 @@
                     letter-spacing: 0;
                     text-transform: none;
                 }
-                .dual-list {
+                .ph-pt-hidden-users-dual-list {
                     min-height: 150px;
                     max-height: 240px;
                     padding: 4px;
                 }
-                .dual-list-item {
+                .ph-pt-hidden-users-dual-list-item {
                     gap: 5px;
                     padding: 5px 4px;
                     font-size: 11px;
                 }
-                .dual-list-avatar {
+                .ph-pt-hidden-users-dual-list-avatar {
                     flex-basis: 22px;
                     width: 22px;
                     height: 22px;
                 }
             }
             @media (min-width: 520px) and (max-width: 991.98px) {
-                #ph-power-tools-dropdown .dropdown-menu.ph-power-menu {
+                #ph-pt-settings-dropdown .dropdown-menu.ph-pt-settings-menu {
                     width: 306px !important;
                     left: auto !important;
                     right: 8px !important;
                 }
             }
             @media (prefers-reduced-motion: reduce) {
-                .ph-acc-body,
-                .ph-acc-arrow,
-                .ph-switch-knob,
-                .ph-toggle-state,
-                .ph-setting-row.dropdown-item,
-                .ph-icon-btn,
-                .dual-list-item {
+                .ph-pt-settings-accordion-body,
+                .ph-pt-settings-accordion-arrow,
+                .ph-pt-settings-switch-knob,
+                .ph-pt-settings-toggle-state,
+                .ph-pt-settings-row.dropdown-item,
+                .ph-pt-icon-btn,
+                .ph-pt-hidden-users-dual-list-item {
                     transition: none !important;
                 }
             }
@@ -3957,7 +3957,7 @@
                 font-size: 13px;
                 box-sizing: border-box;
             }
-            #${MODAL_ID} .ph-pt-chain-hidden-face.has-avatar { background: #fff; }
+            #${MODAL_ID} .ph-pt-chain-hidden-face.ph-pt-avatar-present { background: #fff; }
             #${MODAL_ID} .ph-pt-chain-hidden-face::after {
                 content: '';
                 position: absolute;
@@ -3977,7 +3977,7 @@
                 object-fit: contain;
                 pointer-events: none;
             }
-            #${MODAL_ID} .ph-pt-chain-hidden-face.has-avatar::before {
+            #${MODAL_ID} .ph-pt-chain-hidden-face.ph-pt-avatar-present::before {
                 content: '';
                 position: absolute;
                 inset: 0;
@@ -3990,7 +3990,7 @@
                 z-index: 2;
                 pointer-events: none;
             }
-            #${MODAL_ID} .ph-pt-chain-hidden-face.has-avatar .fa-eye-slash {
+            #${MODAL_ID} .ph-pt-chain-hidden-face.ph-pt-avatar-present .fa-eye-slash {
                 color: #fff;
                 text-shadow: 0 1px 3px rgba(0, 0, 0, .85);
             }
@@ -4334,23 +4334,23 @@
             modal.innerHTML = `
                 <section class="ph-pt-dialog ph-pt-chain-dialog" role="dialog" aria-modal="true"
                          aria-labelledby="ph-pt-chain-title" aria-describedby="ph-pt-chain-count">
-                    <header class="ph-dialog-head">
-                        <div class="ph-dialog-title-wrap">
-                            <span class="ph-dialog-mark" aria-hidden="true"><span class="fas fa-link"></span></span>
+                    <header class="ph-pt-dialog-head">
+                        <div class="ph-pt-dialog-title-wrap">
+                            <span class="ph-pt-dialog-mark" aria-hidden="true"><span class="fas fa-link"></span></span>
                             <span>
-                                <strong class="ph-dialog-title" id="ph-pt-chain-title">Hozzászólás-lánc</strong>
+                                <strong class="ph-pt-dialog-title" id="ph-pt-chain-title">Hozzászólás-lánc</strong>
                                 <small class="ph-pt-chain-subtitle" id="ph-pt-chain-count"></small>
                             </span>
                         </div>
-                        <button type="button" class="ph-icon-btn ph-dialog-close" data-chain-close
+                        <button type="button" class="ph-pt-icon-btn ph-pt-dialog-close" data-chain-close
                                 title="Bezárás" aria-label="Lánc bezárása">
                             <span class="fas fa-times"></span>
                         </button>
                     </header>
-                    <div class="ph-dialog-body ph-pt-chain-list" id="ph-pt-chain-list" role="list"></div>
-                    <footer class="ph-dialog-footer ph-pt-chain-footer">
+                    <div class="ph-pt-dialog-body ph-pt-chain-list" id="ph-pt-chain-list" role="list"></div>
+                    <footer class="ph-pt-dialog-footer ph-pt-chain-footer">
                         <span class="ph-pt-chain-hint" id="ph-pt-chain-hint"></span>
-                        <button type="button" class="btn btn-sm btn-forum ph-secondary-btn" data-chain-close>Bezárás</button>
+                        <button type="button" class="btn btn-sm btn-forum ph-pt-secondary-btn" data-chain-close>Bezárás</button>
                     </footer>
                 </section>`;
             document.body.appendChild(modal);
@@ -4649,9 +4649,9 @@
                     hiddenAvatar.decoding = 'async';
                     hiddenAvatar.addEventListener('error', () => {
                         hiddenAvatar.remove();
-                        hiddenFace.classList.remove('has-avatar');
+                        hiddenFace.classList.remove('ph-pt-avatar-present');
                     }, {once: true});
-                    hiddenFace.classList.add('has-avatar');
+                    hiddenFace.classList.add('ph-pt-avatar-present');
                     hiddenFace.appendChild(hiddenAvatar);
                 }
                 const hiddenIcon = document.createElement('span');
@@ -5468,7 +5468,7 @@
                 --ph-pt-hash-highlight: ${d};
                 --ph-pt-hash-highlight-ink: ${darkInk};
             }
-            li[data-id] .message-head.hash-highlight {
+            li[data-id] .message-head.ph-pt-anchor-highlight {
                 background-color: var(--ph-pt-hash-highlight) !important;
                 transition: none !important;
             }
@@ -5476,15 +5476,15 @@
                muveleti ikonjai ugyanazon a hatteren jol olvashatoak legyenek.
                A lenyilo menuket nem szinezzuk at. A szabaly a klasszikus,
                Modern es Thread nezetben is felulirja az eredeti fejlecszint. */
-            body[data-theme] li[data-id] .message-head.hash-highlight,
-            body[data-theme] li[data-id] .message-head.hash-highlight :where(*):not(.dropdown-menu, .dropdown-menu *) {
+            body[data-theme] li[data-id] .message-head.ph-pt-anchor-highlight,
+            body[data-theme] li[data-id] .message-head.ph-pt-anchor-highlight :where(*):not(.dropdown-menu, .dropdown-menu *) {
                 color: var(--ph-pt-hash-highlight-ink) !important;
             }
             /* Osszecsukott hozzaszolasnal az eredeti fejlec nem latszik,
                ezert a rejtett kartya fejlece ugyanazt a kiemelest kapja.
                Csak a hatterszint allitjuk, hogy a Modern/Thread hover-reteg
                ugyanugy mukodjon, mint a felfedett hozzaszolas fejlecen. */
-            body[data-theme] li[data-id]:has(> :is(.message, .message-off) > .message-head.hash-highlight) > .hidden-bar {
+            body[data-theme] li[data-id]:has(> :is(.message, .message-off) > .message-head.ph-pt-anchor-highlight) > .ph-pt-hidden-users-bar {
                 background-color: var(--ph-pt-hash-highlight) !important;
                 color: var(--ph-pt-hash-highlight-ink) !important;
                 transition: none !important;
@@ -5493,9 +5493,9 @@
                sajat szint hasznal, igy a szulo color-ja onmagaban nem eleg.
                Az avataron levo feher szem ikont meghagyjuk, hogy a kepen
                tovabbra is jol lathato legyen. */
-            body[data-theme] li[data-id]:has(> :is(.message, .message-off) > .message-head.hash-highlight) > .hidden-bar :is(
-                .ph-hu-bar-label, .ph-hu-card-author, .ph-hu-card-status,
-                .ph-hu-card-chevron, .ph-hu-card-face:not(.has-avatar)
+            body[data-theme] li[data-id]:has(> :is(.message, .message-off) > .message-head.ph-pt-anchor-highlight) > .ph-pt-hidden-users-bar :is(
+                .ph-pt-hidden-users-bar-label, .ph-pt-hidden-users-card-author, .ph-pt-hidden-users-card-status,
+                .ph-pt-hidden-users-card-chevron, .ph-pt-hidden-users-card-face:not(.ph-pt-avatar-present)
             ) {
                 color: var(--ph-pt-hash-highlight-ink) !important;
             }
@@ -5522,8 +5522,8 @@
                 return;
             }
 
-            document.querySelectorAll('li[data-id] .message-head.hash-highlight')
-                .forEach(head => head.classList.remove('hash-highlight'));
+            document.querySelectorAll('li[data-id] .message-head.ph-pt-anchor-highlight')
+                .forEach(head => head.classList.remove('ph-pt-anchor-highlight'));
 
             const post = document.querySelector(`li[data-id="${msgId}"]`)
                 ?? findClosestForumPost(getForumPosts(), msgId);
@@ -5532,7 +5532,7 @@
                 ':scope > :is(.message, .message-off) > .message-head'
             );
 
-            head?.classList.add('hash-highlight');
+            head?.classList.add('ph-pt-anchor-highlight');
         }
 
         function scrollToHashMsg() {
@@ -5621,7 +5621,7 @@
                 // alapján ugrunk a hivatkozott hozzászóláshoz.
                 requestAnimationFrame(() => {
                     if (!cancelInitialHashScroll && window.location.hash === initialHash &&
-                        document.querySelector('ul.ph-tv-active, ul.ph-mv-active')) {
+                        document.querySelector('ul.ph-pt-thread-active, ul.ph-pt-modern-active')) {
                         scrollToHashMsg();
                     }
                 });
@@ -5665,19 +5665,19 @@
 
     function isNavigableForumPost(li) {
         return !!li && li.matches('li[data-id]') &&
-            !li.classList.contains('ph-tv-branch-hidden') &&
-            !li.classList.contains('ph-tv-off-hidden') &&
+            !li.classList.contains('ph-pt-thread-branch-hidden') &&
+            !li.classList.contains('ph-pt-thread-off-hidden') &&
             !isOffExcludedFromNavigation(li);
     }
 
     function offHider() {
         injectStyleOnce("ph-pt-off-hider-style", `
-            .off-post-animate {
+            .ph-pt-off-post-animate {
                 transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important;
                 overflow: hidden !important;
                 display: block !important;
             }
-            .off-post-hidden {
+            .ph-pt-off-post-hidden {
                 opacity: 0 !important;
                 max-height: 0 !important;
                 margin-top: 0 !important;
@@ -5690,8 +5690,8 @@
             }
             /* A Modern és Thread nézetben a teljes LI-t animáljuk, nem csak
                a belső üzenetet: a kártya és a köze is folyamatosan összecsukódik. */
-            ul.ph-mv-active:not(.ph-tv-active) > li.ph-mv-off-transitioning,
-            ul.ph-tv-active > li.ph-tv-off-transitioning {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li.ph-pt-modern-off-transitioning,
+            ul.ph-pt-thread-active > li.ph-pt-thread-off-transitioning {
                 box-sizing: border-box !important;
                 overflow: hidden !important;
                 transition: height 380ms cubic-bezier(.4, 0, .2, 1),
@@ -5699,8 +5699,8 @@
                             opacity 310ms ease !important;
             }
             @media (prefers-reduced-motion: reduce) {
-                ul.ph-mv-active:not(.ph-tv-active) > li.ph-mv-off-transitioning,
-                ul.ph-tv-active > li.ph-tv-off-transitioning {
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li.ph-pt-modern-off-transitioning,
+                ul.ph-pt-thread-active > li.ph-pt-thread-off-transitioning {
                     transition: none !important;
                 }
             }
@@ -5727,21 +5727,21 @@
         function getAnimatedCardRow(post) {
             const row = post.closest('li');
             if (!row) return null;
-            if (row.parentElement?.matches('ul.ph-mv-active:not(.ph-tv-active)')) return row;
-            if (row.matches('li[data-id]') && row.parentElement?.matches('ul.ph-tv-active')) return row;
+            if (row.parentElement?.matches('ul.ph-pt-modern-active:not(.ph-pt-thread-active)')) return row;
+            if (row.matches('li[data-id]') && row.parentElement?.matches('ul.ph-pt-thread-active')) return row;
             return null;
         }
 
         function setPostHidden(post, hidden) {
-            post.classList.remove('off-post-animate');
-            post.classList.toggle('off-post-hidden', hidden);
+            post.classList.remove('ph-pt-off-post-animate');
+            post.classList.toggle('ph-pt-off-post-hidden', hidden);
             post.style.display = hidden ? 'none' : '';
             post.style.maxHeight = '';
         }
 
         function animateCardRow(row, posts, hide) {
-            const inThread = row.parentElement?.classList.contains('ph-tv-active');
-            const transitionClass = inThread ? 'ph-tv-off-transitioning' : 'ph-mv-off-transitioning';
+            const inThread = row.parentElement?.classList.contains('ph-pt-thread-active');
+            const transitionClass = inThread ? 'ph-pt-thread-off-transitioning' : 'ph-pt-modern-off-transitioning';
             const previous = cardTransitions.get(row);
             const fromHeight = previous ? row.getBoundingClientRect().height
                 : (hide ? row.getBoundingClientRect().height : 0);
@@ -5756,17 +5756,17 @@
             // VÉGÉN. Megjelenítéskor ezt még a magasságmérés előtt oldjuk fel.
             if (!hide) {
                 posts.forEach(post => setPostHidden(post, false));
-                if (inThread) row.classList.remove('ph-tv-off-hidden');
+                if (inThread) row.classList.remove('ph-pt-thread-off-hidden');
             }
 
             // Egy már becsukott válaszág láthatatlan gyermekein nincs mit
             // animálni, a kapcsoló állapotát mégis szinkronban kell tartani.
-            if ((inThread && row.classList.contains('ph-tv-branch-hidden')) ||
+            if ((inThread && row.classList.contains('ph-pt-thread-branch-hidden')) ||
                 window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
                 posts.forEach(post => setPostHidden(post, hide));
-                if (inThread) row.classList.toggle('ph-tv-off-hidden', hide);
+                if (inThread) row.classList.toggle('ph-pt-thread-off-hidden', hide);
                 restoreInlineStyles(row, original);
-                row.classList.remove('ph-mv-off-transitioning', 'ph-tv-off-transitioning');
+                row.classList.remove('ph-pt-modern-off-transitioning', 'ph-pt-thread-off-transitioning');
                 return;
             }
 
@@ -5801,7 +5801,7 @@
                     posts.forEach(post => setPostHidden(post, hide));
                     // A rejtett sor csak a magassági animáció végén kerül ki
                     // a Thread fából, ekkor már nincs hirtelen layout-ugrás.
-                    if (inThread) row.classList.toggle('ph-tv-off-hidden', hide);
+                    if (inThread) row.classList.toggle('ph-pt-thread-off-hidden', hide);
                     restoreInlineStyles(row, original);
                     row.classList.remove(transitionClass);
                     // Több tucat OFF kártyánál elég a végén egyszer értesíteni
@@ -5849,29 +5849,29 @@
                 if (offHidden) {
                     if (isInitial) {
                         post.style.display = 'none';
-                        post.classList.add('off-post-hidden');
+                        post.classList.add('ph-pt-off-post-hidden');
                     } else {
                         post.style.maxHeight = post.scrollHeight + "px";
-                        post.classList.add('off-post-animate');
+                        post.classList.add('ph-pt-off-post-animate');
                         requestAnimationFrame(() => {
-                            post.classList.add('off-post-hidden');
+                            post.classList.add('ph-pt-off-post-hidden');
                         });
                     }
                 } else {
                     if (isInitial) {
                         post.style.display = '';
-                        post.classList.remove('off-post-hidden');
+                        post.classList.remove('ph-pt-off-post-hidden');
                     } else {
                         if (post.style.display === 'none') post.style.display = '';
-                        post.classList.add('off-post-animate');
+                        post.classList.add('ph-pt-off-post-animate');
                         const targetHeight = post.scrollHeight;
                         requestAnimationFrame(() => {
-                            post.classList.remove('off-post-hidden');
+                            post.classList.remove('ph-pt-off-post-hidden');
                             post.style.maxHeight = targetHeight + "px";
                         });
                         setTimeout(() => {
                             if (!offHidden) {
-                                post.classList.remove('off-post-animate');
+                                post.classList.remove('ph-pt-off-post-animate');
                                 post.style.maxHeight = '';
                             }
                         }, 500);
@@ -5938,9 +5938,9 @@
         const VIEWPORT_GUTTER_PX = 16;
         const RESIZE_STEP_PX = 20;
 
-        const STYLE_ID = 'ph-wide-center-style';
-        const ROW_CLASS = 'ph-center-row';
-        const HANDLE_CLASS = 'ph-wide-resize-handle';
+        const STYLE_ID = 'ph-pt-wide-center-style';
+        const ROW_CLASS = 'ph-pt-wide-row';
+        const HANDLE_CLASS = 'ph-pt-wide-resize-handle';
         const STORAGE_KEY = KEYS.STATE.WIDE_VIEW;
         const WIDTH_STORAGE_KEY = KEYS.STATE.WIDE_VIEW_CENTER_PX;
 
@@ -6092,11 +6092,11 @@
                 
                 .${HANDLE_CLASS}:hover::after,
                 .${HANDLE_CLASS}:focus-visible::after,
-                .${HANDLE_CLASS}.is-dragging::after {
+                .${HANDLE_CLASS}.ph-pt-wide-handle-dragging::after {
                     width: 3px;
                     opacity: 0.55;
                 }
-                .${HANDLE_CLASS} .ph-wide-resize-value {
+                .${HANDLE_CLASS} .ph-pt-wide-resize-value {
                     position: absolute;
                     top: 12px;
                     right: 12px;
@@ -6110,12 +6110,12 @@
                     white-space: nowrap;
                     pointer-events: none;
                 }
-                .${HANDLE_CLASS}.is-dragging .ph-wide-resize-value,
-                .${HANDLE_CLASS}:focus-visible .ph-wide-resize-value {
+                .${HANDLE_CLASS}.ph-pt-wide-handle-dragging .ph-pt-wide-resize-value,
+                .${HANDLE_CLASS}:focus-visible .ph-pt-wide-resize-value {
                     display: block;
                 }
-                html.ph-wide-resizing,
-                html.ph-wide-resizing * {
+                html.ph-pt-wide-resizing,
+                html.ph-pt-wide-resizing * {
                     cursor: ew-resize !important;
                     user-select: none !important;
                 }
@@ -6128,7 +6128,7 @@
 
             const { center, leftHidden } = calculateLayout(centerPx);
             const { min, maxWithoutLeft } = getCenterBounds();
-            const value = handle.querySelector('.ph-wide-resize-value');
+            const value = handle.querySelector('.ph-pt-wide-resize-value');
 
             handle.setAttribute('aria-valuemin', String(Math.round(min)));
             handle.setAttribute('aria-valuemax', String(Math.round(maxWithoutLeft)));
@@ -6183,7 +6183,7 @@
             handle.setAttribute('role', 'separator');
             handle.setAttribute('aria-orientation', 'vertical');
             handle.setAttribute('aria-label', 'Széles nézet szélességének állítása');
-            handle.innerHTML = `<span class="ph-wide-resize-value"></span>`;
+            handle.innerHTML = `<span class="ph-pt-wide-resize-value"></span>`;
 
             let dragStartX = 0;
             let dragStartCenter = 0;
@@ -6193,8 +6193,8 @@
             function finishDrag() {
                 if (!dragging) return;
                 dragging = false;
-                handle.classList.remove('is-dragging');
-                document.documentElement.classList.remove('ph-wide-resizing');
+                handle.classList.remove('ph-pt-wide-handle-dragging');
+                document.documentElement.classList.remove('ph-pt-wide-resizing');
 
                 saveCenterWidth(dragCurrentCenter);
                 applyLayout();
@@ -6212,8 +6212,8 @@
                 dragStartCenter = currentCenter;
                 dragCurrentCenter = currentCenter;
 
-                handle.classList.add('is-dragging');
-                document.documentElement.classList.add('ph-wide-resizing');
+                handle.classList.add('ph-pt-wide-handle-dragging');
+                document.documentElement.classList.add('ph-pt-wide-resizing');
                 handle.setPointerCapture?.(e.pointerId);
                 updateHandleUI(currentCenter);
             });
@@ -6328,7 +6328,7 @@
     // A válaszfa vonalai, behúzásai és a rendezés kizárólag a Thread modulban vannak.
     function injectPostCardStyles() {
         injectStyleOnce('ph-pt-thread-card-style', `
-            ul:is(.ph-tv-active, .ph-mv-active) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) {
                 box-sizing: border-box;
                 width: 100%;
                 min-width: 0;
@@ -6340,18 +6340,18 @@
                 --ph-tv-card-head: color-mix(in srgb, var(--ph-ui-bg) 91%, var(--ph-ui-muted) 9%);
                 --ph-tv-card-body: color-mix(in srgb, var(--ph-ui-bg) 55%, #b4aa81 45%);
             }
-            body[data-theme="dark"] ul:is(.ph-tv-active, .ph-mv-active) {
+            body[data-theme="dark"] ul:is(.ph-pt-thread-active, .ph-pt-modern-active) {
                 --ph-tv-card-head: color-mix(in srgb, var(--ph-ui-bg) 94%, var(--ph-ui-muted) 6%);
                 --ph-tv-card-body: color-mix(in srgb, var(--ph-ui-bg) 90%, #a3977a 10%);
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) {
                 width: 100%;
                 max-width: 100%;
                 min-width: 0;
                 list-style: none !important;
                 margin-bottom: 9px !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > :is(.message, .message-off) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > :is(.message, .message-off) {
                 display: flex;
                 flex-direction: column;
                 box-sizing: border-box;
@@ -6368,9 +6368,9 @@
             }
             /* A felhasználó-rejtés a .message max-height-ját 0-ra állítja.
                A kártya overflow:visible értéke különben felülírja a
-               .ph-collapsible[data-collapsed] overflow:hidden szabályát, ezért
+               .ph-pt-collapsible[data-collapsed] overflow:hidden szabályát, ezért
                a "rejtett" tartalom átlóg a következő válaszkártyára. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > .message.ph-collapsible[data-collapsed="true"] {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > .message.ph-pt-collapsible[data-collapsed="true"] {
                 max-height: 0 !important;
                 overflow: hidden !important;
                 border-width: 0 !important;
@@ -6378,9 +6378,9 @@
                 pointer-events: none !important;
             }
             /* A fórum az AJAX-os válaszszerkesztőt külön LI-ként beszúrja az UL-be.
-               Ez nem "ph-thread", ezért külön igazítjuk a célhozzászólás gyermekének
+               Ez nem "ph-pt-thread-post", ezért külön igazítjuk a célhozzászólás gyermekének
                behúzásához. A bal oldali válaszág-sín így nem megy át a szerkesztőn. */
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) {
                 position: relative;
                 box-sizing: border-box;
                 width: 100% !important;
@@ -6390,7 +6390,7 @@
                 padding: 0 0 0 var(--ph-tv-editor-indent, 26px) !important;
                 list-style: none !important;
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) > .message {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) > .message {
                 display: flex !important;
                 flex-direction: column !important;
                 gap: 0 !important;
@@ -6408,7 +6408,7 @@
             }
             /* A szerkesztő is egysoros, kéthasábos fejlécet kap:
                szerző balra, Válasz/Új felirat jobbra, a poszt dátumához hasonlóan. */
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) > .message > .message-head {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) > .message > .message-head {
                 display: grid !important;
                 grid-template-columns: minmax(0, 1fr) max-content !important;
                 grid-template-rows: auto !important;
@@ -6426,7 +6426,7 @@
                 background: var(--ph-tv-card-head);
                 border-bottom: 1px solid var(--ph-tv-card-edge);
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) > .message > .message-head > .message-head-infos {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) > .message > .message-head > .message-head-infos {
                 grid-column: 2;
                 grid-row: 1;
                 display: flex !important;
@@ -6449,17 +6449,17 @@
                 line-height: 1.25 !important;
                 text-align: right !important;
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-head > .message-head-infos > .message-reply {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-head > .message-head-infos > .message-reply {
                 display: none !important;
             }
             /* Asztali kompakt forummod: az "Uj" es "Valasz" jelzes egyarant
                felkover; a mobilmod es a tobbi fejlecelem nem valtozik. */
             @media (min-width: 992px) {
-                body ul:is(.ph-tv-active, .ph-mv-active) > li.msg-editor > .message > .message-head > .message-head-infos > span.message-id {
+                body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li.msg-editor > .message > .message-head > .message-head-infos > span.message-id {
                     font-weight: 700 !important;
                 }
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-head > .message-head-user {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-head > .message-head-user {
                 grid-column: 1;
                 grid-row: 1;
                 display: flex !important;
@@ -6479,7 +6479,7 @@
             }
             /* A szerkeszto avatarjanak nincs kulso plusz kerete, hogy
                a profilkepbe epitett eredeti keret ne duplazodjon. */
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-head-user .user-face {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-head-user .user-face {
                 display: inline-flex !important;
                 flex: 0 0 40px !important;
                 align-items: center;
@@ -6498,7 +6498,7 @@
                 background: transparent !important;
                 border-radius: 9px;
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-head-user .user-face img {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-head-user .user-face img {
                 display: block;
                 width: 100% !important;
                 height: 100% !important;
@@ -6508,7 +6508,7 @@
             }
             /* Szerkeszto: a nev/rang ugyanazzal a sorkozzel jelenjen meg,
                mint a normal hozzaszolasnal, a forum kompakt modjatol fuggetlenul. */
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-head-user > .user-text {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-head-user > .user-text {
                 display: flex !important;
                 flex-direction: column !important;
                 align-items: flex-start !important;
@@ -6520,7 +6520,7 @@
                 padding: 0 !important;
                 line-height: 1.25 !important;
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-head-user > .user-text > .user-title {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-head-user > .user-text > .user-title {
                 display: block !important;
                 flex: none !important;
                 height: auto !important;
@@ -6530,7 +6530,7 @@
                 color: var(--ph-ui-fg);
                 font-weight: 700;
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-head-user > .user-text > .user-class {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-head-user > .user-text > .user-class {
                 display: block !important;
                 flex: none !important;
                 height: auto !important;
@@ -6540,8 +6540,8 @@
                 color: var(--ph-ui-muted);
                 font-size: 12px !important;
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-body-main,
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .msg-editor-wrapper {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-body-main,
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .msg-editor-wrapper {
                 box-sizing: border-box;
                 min-width: 0;
                 max-width: 100%;
@@ -6549,7 +6549,7 @@
             /* Mindket forummodban ugyanaz az eredeti valaszcimzett-elem
                jelenjen meg a szerkeszto modlinkjeivel EGY sorban. Csak a
                valasz-szerkesztoket erinti; uj hsz-nel nincs felesleges cimzett. */
-            body ul:is(.ph-tv-active, .ph-mv-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:has(> .message-reply) {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:has(> .message-reply) {
                 display: flex !important;
                 visibility: visible !important;
                 align-items: center !important;
@@ -6563,7 +6563,7 @@
                 margin: 0 0 6px !important;
                 padding: 0 !important;
             }
-            body ul:is(.ph-tv-active, .ph-mv-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:has(> .message-reply) > .modlinks {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:has(> .message-reply) > .modlinks {
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: flex-end !important;
@@ -6578,7 +6578,7 @@
             /* Uj hozzaszolas: a forum kompakt modjaban a modlinks jobbra
                zsugorodik. Mindket forummodban a cim balra, a szerkesztovaltas
                jobbra keruljon; a valaszszerkeszto sorat ne erintse. */
-            body ul:is(.ph-tv-active, .ph-mv-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:not(:has(> .message-reply)) {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:not(:has(> .message-reply)) {
                 display: flex !important;
                 align-items: center !important;
                 justify-content: flex-start !important;
@@ -6589,7 +6589,7 @@
                 padding: 0 !important;
                 text-align: left !important;
             }
-            body ul:is(.ph-tv-active, .ph-mv-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:not(:has(> .message-reply)) > .modlinks {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:not(:has(> .message-reply)) > .modlinks {
                 display: flex !important;
                 flex: 1 1 100% !important;
                 flex-wrap: wrap !important;
@@ -6604,13 +6604,13 @@
                 float: none !important;
                 text-align: left !important;
             }
-            body ul:is(.ph-tv-active, .ph-mv-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:not(:has(> .message-reply)) > .modlinks > [data-rtif-legacy] {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li.msg-editor > .message > .message-body > .message-body-main > .message-body-infos:not(:has(> .message-reply)) > .modlinks > [data-rtif-legacy] {
                 margin-left: auto !important;
             }
             /* A fehér csíkokat az editor régi margói és az eredeti kártya
                térközei okozták. Az űrlap körüli hely a bézs törzsön BELÜL van,
                így a fejléc alatt és a kártya alján sem marad fehér sáv. */
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) > .message > .message-body {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) > .message > .message-body {
                 display: flow-root !important;
                 flex: 1 1 auto !important;
                 float: none !important;
@@ -6624,10 +6624,10 @@
                 border-radius: 0 0 10px 10px !important;
                 background-clip: padding-box;
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) > .message > .message-body > .message-body-user {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) > .message > .message-body > .message-body-user {
                 display: none !important;
             }
-            :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) > .message > .message-body > .message-body-main {
+            :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) > .message > .message-body > .message-body-main {
                 display: block !important;
                 box-sizing: border-box;
                 width: 100% !important;
@@ -6639,10 +6639,10 @@
                 float: none !important;
             }
             @media (max-width: 640px) {
-                :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) > .message > .message-head {
+                :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) > .message > .message-head {
                     padding: 6px 8px !important;
                 }
-                :is(ul.ph-tv-active > li.msg-editor.ph-tv-inline-editor, ul.ph-mv-active > li.msg-editor) .message-head-user .user-face {
+                :is(ul.ph-pt-thread-active > li.msg-editor.ph-pt-thread-inline-editor, ul.ph-pt-modern-active > li.msg-editor) .message-head-user .user-face {
                     flex-basis: 34px !important;
                     min-width: 34px !important;
                     max-width: 34px !important;
@@ -6655,7 +6655,7 @@
             /* Egységes KÉTSOROS fejléc valamennyi képernyőméreten.
                A korábbi flex-wrap a három fejlécblokkot széles kijelzőn is
                szétdobhatta, ami jelentős üres függőleges helyet okozott. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > .message > .message-head {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > .message > .message-head {
                 display: grid !important;
                 grid-template-columns: minmax(0, 1fr) minmax(0, max-content) !important;
                 grid-template-rows: auto auto !important;
@@ -6680,7 +6680,7 @@
                 background: var(--ph-tv-card-head);
                 overflow: visible;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head > .message-head-user {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head > .message-head-user {
                 grid-area: author;
                 display: flex !important;
                 position: static !important;
@@ -6701,7 +6701,7 @@
                 margin: 0 !important;
                 padding: 0 !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-user .user-face {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-user .user-face {
                 display: inline-flex !important;
                 flex: 0 0 40px !important;
                 align-items: center;
@@ -6720,7 +6720,7 @@
                 background: transparent !important;
                 border-radius: 9px;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-user .user-face img {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-user .user-face img {
                 display: block;
                 width: 100% !important;
                 height: 100% !important;
@@ -6731,7 +6731,7 @@
             /* Mobilon a teljes kep tovabbra is lathato, de az avatar ne
                szoritssa ossze a szerzot es a hozzaszolasazonositot. */
             @media (max-width: 640px) {
-                ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-user .user-face {
+                ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-user .user-face {
                     flex-basis: 34px !important;
                     width: 34px !important;
                     height: 34px !important;
@@ -6743,7 +6743,7 @@
             }
             /* A nev es a rang mindket forummodban egymas alatt legyen.
                A forum kompakt modja alapbol egy sorba tenne oket. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-user > .user-text {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-user > .user-text {
                 display: flex !important;
                 flex: 1 1 auto !important;
                 flex-direction: column !important;
@@ -6756,7 +6756,7 @@
                 padding: 0 !important;
                 line-height: 1.25 !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-user > .user-text > .user-class {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-user > .user-text > .user-class {
                 display: block !important;
                 flex: none !important;
                 width: auto !important;
@@ -6767,7 +6767,7 @@
                 font-size: 12px !important;
                 line-height: 1.25 !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-user .user-title {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-user .user-title {
                 display: flex !important;
                 flex: 0 1 auto !important;
                 flex-wrap: wrap;
@@ -6781,7 +6781,7 @@
                 padding: 0 !important;
                 line-height: 1.25 !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-user .user-link {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-user .user-link {
                 display: inline-block;
                 min-width: 0;
                 max-width: 100%;
@@ -6791,11 +6791,11 @@
                 color: var(--ph-ui-fg) !important;
                 font-weight: 700;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-user .user-title > :not(.user-link) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-user .user-title > :not(.user-link) {
                 color: var(--ph-ui-muted);
             }
             /* Szám FELÜL, dátum ALATTA; közös, jobbra igazított oszlop. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head > .message-head-infos {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head > .message-head-infos {
                 grid-area: info;
                 display: flex !important;
                 position: static !important;
@@ -6822,7 +6822,7 @@
                 line-height: 1.25 !important;
                 text-align: right !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-infos > :not(.message-reply) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-infos > :not(.message-reply) {
                 position: static !important;
                 display: block !important;
                 flex: none !important;
@@ -6843,10 +6843,10 @@
                ezért a fejlécbeli válasz elrejtése önmagában eltüntetné az
                információt. Modern és Thread nézetben mindig a szöveg ELŐTT
                lévő eredeti, kattintható válaszblokk látszódjon. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head > .message-head-infos > .message-reply {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head > .message-head-infos > .message-reply {
                 display: none !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > .message > .message-body > .message-body-main > .message-body-infos:has(> .message-reply) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > .message > .message-body > .message-body-main > .message-body-infos:has(> .message-reply) {
                 display: block !important;
                 visibility: visible !important;
                 position: static !important;
@@ -6857,7 +6857,7 @@
                 padding: 0 !important;
                 color: var(--ph-ui-muted);
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-body-infos > .message-reply {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-body-infos > .message-reply {
                 display: inline-flex !important;
                 visibility: visible !important;
                 align-items: center;
@@ -6869,7 +6869,7 @@
             /* Kozos valaszelozmeny-cimke: normal es kompakt forummodban,
                szerkesztoben es meglevo hozzaszolasnal is ugyanaz a kinezet.
                Csak a Modern / Thread kartyakon beluli valaszblokkot erinti. */
-            body ul:is(.ph-tv-active, .ph-mv-active) > li:is(.msg-editor, .ph-thread, [data-id], .message-featured) > :is(.message, .message-off) > .message-body > .message-body-main > .message-body-infos > .message-reply {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.msg-editor, .ph-pt-thread-post, [data-id], .message-featured) > :is(.message, .message-off) > .message-body > .message-body-main > .message-body-infos > .message-reply {
                 display: inline-flex !important;
                 visibility: visible !important;
                 align-items: center !important;
@@ -6894,7 +6894,7 @@
                 white-space: nowrap;
                 vertical-align: middle;
             }
-            body ul:is(.ph-tv-active, .ph-mv-active) > li:is(.msg-editor, .ph-thread, [data-id], .message-featured) > :is(.message, .message-off) > .message-body > .message-body-main > .message-body-infos > .message-reply > :is(.message-id, .user-title) {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.msg-editor, .ph-pt-thread-post, [data-id], .message-featured) > :is(.message, .message-off) > .message-body > .message-body-main > .message-body-infos > .message-reply > :is(.message-id, .user-title) {
                 display: inline-flex !important;
                 align-items: center !important;
                 min-width: 0 !important;
@@ -6905,7 +6905,7 @@
                 box-shadow: none !important;
                 line-height: 1.35 !important;
             }
-            body ul:is(.ph-tv-active, .ph-mv-active) > li:is(.msg-editor, .ph-thread, [data-id], .message-featured) > :is(.message, .message-off) > .message-body > .message-body-main > .message-body-infos > .message-reply > .user-face {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.msg-editor, .ph-pt-thread-post, [data-id], .message-featured) > :is(.message, .message-off) > .message-body > .message-body-main > .message-body-infos > .message-reply > .user-face {
                 display: inline-flex !important;
                 flex: 0 0 20px !important;
                 align-items: center !important;
@@ -6922,14 +6922,14 @@
                 border: 0 !important;
                 background: transparent !important;
             }
-            body ul:is(.ph-tv-active, .ph-mv-active) > li:is(.msg-editor, .ph-thread, [data-id], .message-featured) > :is(.message, .message-off) > .message-body > .message-body-main > .message-body-infos > .message-reply > .user-face img {
+            body ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.msg-editor, .ph-pt-thread-post, [data-id], .message-featured) > :is(.message, .message-off) > .message-body > .message-body-main > .message-body-infos > .message-reply > .user-face img {
                 display: block !important;
                 width: 100% !important;
                 height: 100% !important;
                 max-width: 100% !important;
                 object-fit: contain !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-body-infos > .message-reply > .user-face {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-body-infos > .message-reply > .user-face {
                 display: inline-flex !important;
                 flex: 0 0 20px;
                 width: 20px;
@@ -6937,21 +6937,21 @@
                 align-items: center;
                 justify-content: center;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-body-infos > .message-reply > .user-face img {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-body-infos > .message-reply > .user-face img {
                 display: block;
                 width: 100% !important;
                 height: 100% !important;
                 max-width: 100%;
                 object-fit: contain;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-infos > .message-id {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-infos > .message-id {
                 order: -1 !important;
                 color: var(--ph-ui-fg) !important;
                 font-weight: 650;
             }
             /* Gombsor: kizárólag a fejléc második sora. Több gombnál törik,
                de a gombok nem préselődnek össze és nem lógnak túl. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head > .message-head-btns {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head > .message-head-btns {
                 grid-area: actions;
                 display: flex !important;
                 position: relative !important;
@@ -6973,14 +6973,14 @@
                 border-top: 1px solid var(--ph-ui-border);
                 white-space: normal !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-btns > :is(a, button, .dropdown, .btn-group) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-btns > :is(a, button, .dropdown, .btn-group) {
                 flex: 0 0 auto !important;
                 min-width: 0 !important;
                 max-width: 100% !important;
                 margin: 0 !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-btns :is(a.message-btn, button.message-btn),
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-btns > :is(a, button) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-btns :is(a.message-btn, button.message-btn),
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-btns > :is(a, button) {
                 display: inline-flex !important;
                 align-items: center;
                 justify-content: center;
@@ -7002,8 +7002,8 @@
                 overflow-wrap: anywhere;
                 cursor: pointer;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-btns :is(a.message-btn, button.message-btn):is(:hover, :focus-visible),
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-head-btns > :is(a, button):is(:hover, :focus-visible) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-btns :is(a.message-btn, button.message-btn):is(:hover, :focus-visible),
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-head-btns > :is(a, button):is(:hover, :focus-visible) {
                 background: var(--ph-ui-hover) !important;
                 border-color: var(--ph-ui-border) !important;
                 color: var(--ph-ui-accent-ink) !important;
@@ -7011,7 +7011,7 @@
             }
             /* A törzs foglalja el a megszűnő profil-oszlop helyét is. A
                szerzői adatok a DOM-ban maradnak: nézetváltáskor visszaállnak. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > .message > .message-body {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > .message > .message-body {
                 display: block !important;
                 box-sizing: border-box;
                 width: 100%;
@@ -7025,16 +7025,16 @@
             }
             /* A fórum 992px felett a kompakt nézetben nagyobb oldalsó margót ad.
                Mindkét kártyás nézetben minden képernyőszélességnél egységes értéket használunk. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > .message .message-body-main {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > .message .message-body-main {
                 margin: .5rem .5rem 1rem;
             }
             /* Normál fórumelrendezésben a szerző avatárja, neve és rangja a
                fejlécben és a hozzászólás mellett is szerepel. A kártyás
                Modern ÉS Thread nézetben csak a fejlécben jelenjenek meg. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > .message > .message-body > .message-body-user {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > .message > .message-body > .message-body-user {
                 display: none !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > .message > .message-body > .message-body-main {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > .message > .message-body > .message-body-main {
                 display: block;
                 box-sizing: border-box;
                 width: auto !important;
@@ -7045,31 +7045,31 @@
                 float: none !important;
             }
             /* A felhasználó saját színei és a #msg-kiemelés elsőbbséget élveznek. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) > .message > .message-body:not(
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) > .message > .message-body:not(
                 .ph-pt-akcio, .ph-pt-own, .ph-pt-reply, .ph-pt-focus-author,
-                .ph-pt-focus-reply, .hash-highlight
+                .ph-pt-focus-reply, .ph-pt-anchor-highlight
             ) {
                 background-color: var(--ph-tv-card-body) !important;
             }
             /* Modern/Thread: a szovegtorzs hattere ugyanaz a teljes palettaszin,
                amelyet az eredeti alap forumnezet colorize szabalyai hasznalnak.
                A fejlec es szegely ebbol szarmazik, a klasszikus CSS erintetlen. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-akcio) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-akcio) {
                 --ph-pt-card-mark: var(--ph-pt-akcio);
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-own) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-own) {
                 --ph-pt-card-mark: var(--ph-pt-own);
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-reply) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-reply) {
                 --ph-pt-card-mark: var(--ph-pt-reply);
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-focus-author) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-focus-author) {
                 --ph-pt-card-mark: var(--ph-pt-focus-author);
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-focus-reply) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize.ph-pt-focus-reply) {
                 --ph-pt-card-mark: var(--ph-pt-focus-reply);
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize:is(
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize:is(
                 .ph-pt-akcio, .ph-pt-own, .ph-pt-reply, .ph-pt-focus-author, .ph-pt-focus-reply
             )) {
                 --ph-pt-card-edge: color-mix(in srgb, var(--ph-pt-card-mark) 75%, var(--ph-ui-fg));
@@ -7077,34 +7077,34 @@
                 border-left: 4px solid var(--ph-pt-card-edge) !important;
                 background: var(--ph-pt-card-mark) !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize:is(
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured):not(.msg-editor) > .message:has(> .message-body.ph-pt-colorize:is(
                 .ph-pt-akcio, .ph-pt-own, .ph-pt-reply, .ph-pt-focus-author, .ph-pt-focus-reply
-            )) > .message-head:not(.hash-highlight) {
+            )) > .message-head:not(.ph-pt-anchor-highlight) {
                 /* Csak a hatterszint allitjuk, hogy a hover hatterreteg latszodjon. */
                 background-color: color-mix(in srgb, var(--ph-pt-card-mark) 62%, var(--ph-tv-card-head)) !important;
             }
             /* Csak a ket kartyas nezetben tartjuk a torzset az alap forum
                eredeti, keveretlen szinevel. A #msg-kiemeles megelozi a fejlecszint. */
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured):not(.msg-editor) > .message > .message-body.ph-pt-colorize:is(
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured):not(.msg-editor) > .message > .message-body.ph-pt-colorize:is(
                 .ph-pt-akcio, .ph-pt-own, .ph-pt-reply, .ph-pt-focus-author, .ph-pt-focus-reply
             ) {
                 background-color: var(--ph-pt-card-mark) !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-content,
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-content-replied {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-content,
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-content-replied {
                 min-width: 0;
                 max-width: 100%;
                 overflow-wrap: anywhere;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-content-replied {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-content-replied {
                 margin-bottom: 9px;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-body img,
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-body video,
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-body iframe {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-body img,
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-body video,
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-body iframe {
                 max-width: 100% !important;
             }
-            ul:is(.ph-tv-active, .ph-mv-active) > li:is(.ph-thread, [data-id], .message-featured) .message-body :is(pre, table) {
+            ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li:is(.ph-pt-thread-post, [data-id], .message-featured) .message-body :is(pre, table) {
                 max-width: 100%;
                 overflow-x: auto;
             }
@@ -7155,7 +7155,7 @@
         }
 
         injectStyleOnce('ph-pt-thread-view-style', `
-            ul.ph-tv-active {
+            ul.ph-pt-thread-active {
                 position: relative !important;
                 --ph-tv-line: color-mix(in srgb, var(--ph-ui-muted, #818995) 51%, transparent);
                 --ph-tv-line-hover: var(--ph-ui-accent-ink, #477baa);
@@ -7163,7 +7163,7 @@
                 --ph-tv-text: var(--ph-ui-fg, #252525);
                 --ph-tv-muted: var(--ph-ui-muted, #74777b);
             }
-            ul.ph-tv-active > li.ph-thread {
+            ul.ph-pt-thread-active > li.ph-pt-thread-post {
                 position: relative !important;
                 box-sizing: border-box;
                 min-width: 0;
@@ -7171,7 +7171,7 @@
                 padding-left: var(--ph-tv-indent, 26px) !important;
             }
             /* A vonalakat nem daraboljuk hozzászólásonként: az SVG az egész UL-t lefedi. */
-            ul.ph-tv-active > .ph-tv-connections {
+            ul.ph-pt-thread-active > .ph-pt-thread-connections {
                 position: absolute;
                 inset: 0;
                 width: 100%;
@@ -7180,7 +7180,7 @@
                 pointer-events: none;
                 z-index: 2;
             }
-            .ph-tv-connections .ph-tv-path {
+            .ph-pt-thread-connections .ph-pt-thread-path {
                 fill: none;
                 stroke: var(--ph-tv-line);
                 stroke-width: 2;
@@ -7189,7 +7189,7 @@
                 pointer-events: none;
                 transition: stroke 140ms ease, stroke-width 140ms ease;
             }
-            .ph-tv-connections .ph-tv-path-hit {
+            .ph-pt-thread-connections .ph-pt-thread-path-hit {
                 fill: none;
                 stroke: transparent;
                 stroke-width: 16;
@@ -7201,15 +7201,15 @@
             }
             /* Chromium az SVG kattinthato, attetszo hit-pathjara kulon fokuszkeretet
                rajzol. Ez a vastag kek kontur nem a Reddit-szeru agkiemeles resze. */
-            .ph-tv-connections .ph-tv-path-hit:focus,
-            .ph-tv-connections .ph-tv-path-hit:focus-visible {
+            .ph-pt-thread-connections .ph-pt-thread-path-hit:focus,
+            .ph-pt-thread-connections .ph-pt-thread-path-hit:focus-visible {
                 outline: none !important;
             }
-            .ph-tv-connections .ph-tv-branch.is-highlighted > .ph-tv-path {
+            .ph-pt-thread-connections .ph-pt-thread-branch.ph-pt-thread-branch-highlighted > .ph-pt-thread-path {
                 stroke: var(--ph-tv-line-hover);
                 stroke-width: 3;
             }
-            ul.ph-tv-active > li.ph-thread > .ph-tv-collapse {
+            ul.ph-pt-thread-active > li.ph-pt-thread-post > .ph-pt-thread-collapse {
                 position: absolute;
                 z-index: 5;
                 top: 10px;
@@ -7230,19 +7230,19 @@
                 cursor: pointer;
                 transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
             }
-            ul.ph-tv-active > li.ph-thread > .ph-tv-collapse:hover,
-            ul.ph-tv-active > li.ph-thread > .ph-tv-collapse:focus-visible,
-            ul.ph-tv-active > li.ph-thread.ph-tv-branch-hover > .ph-tv-collapse {
+            ul.ph-pt-thread-active > li.ph-pt-thread-post > .ph-pt-thread-collapse:hover,
+            ul.ph-pt-thread-active > li.ph-pt-thread-post > .ph-pt-thread-collapse:focus-visible,
+            ul.ph-pt-thread-active > li.ph-pt-thread-post.ph-pt-thread-branch-hover > .ph-pt-thread-collapse {
                 border-color: var(--ph-tv-line-hover);
                 background: color-mix(in srgb, var(--ph-tv-line-hover) 12%, var(--ph-tv-surface));
                 color: var(--ph-tv-line-hover);
                 outline-offset: 2px;
             }
             /* Összecsukáskor a +/- kapcsoló is látható marad, és az SVG ehhez köt. */
-            ul.ph-tv-active > li.ph-tv-collapsed > :not(.ph-tv-collapse):not(.ph-tv-summary) {
+            ul.ph-pt-thread-active > li.ph-pt-thread-collapsed > :not(.ph-pt-thread-collapse):not(.ph-pt-thread-summary) {
                 display: none !important;
             }
-            ul.ph-tv-active > li.ph-thread > .ph-tv-summary {
+            ul.ph-pt-thread-active > li.ph-pt-thread-post > .ph-pt-thread-summary {
                 display: none;
                 width: 100%;
                 min-width: 0;
@@ -7259,23 +7259,23 @@
                 color: var(--ph-tv-text);
                 cursor: pointer;
             }
-            ul.ph-tv-active > li.ph-thread.ph-tv-collapsed > .ph-tv-summary {
+            ul.ph-pt-thread-active > li.ph-pt-thread-post.ph-pt-thread-collapsed > .ph-pt-thread-summary {
                 display: flex;
             }
-            ul.ph-tv-active > li.ph-thread > .ph-tv-summary:hover,
-            ul.ph-tv-active > li.ph-thread > .ph-tv-summary:focus-visible {
+            ul.ph-pt-thread-active > li.ph-pt-thread-post > .ph-pt-thread-summary:hover,
+            ul.ph-pt-thread-active > li.ph-pt-thread-post > .ph-pt-thread-summary:focus-visible {
                 border-color: var(--ph-tv-line-hover);
                 background: color-mix(in srgb, var(--ph-tv-line-hover) 10%, var(--ph-tv-surface));
                 outline-offset: 2px;
             }
-            .ph-tv-summary-author {
+            .ph-pt-thread-summary-author {
                 font-size: 12px;
                 font-weight: 700;
                 overflow: hidden;
                 white-space: nowrap;
                 text-overflow: ellipsis;
             }
-            .ph-tv-summary-meta {
+            .ph-pt-thread-summary-meta {
                 min-width: 0;
                 font-size: 11px;
                 color: var(--ph-tv-muted);
@@ -7284,25 +7284,25 @@
                 text-overflow: ellipsis;
             }
             /* An OFF-hidden message must not leave a +/- button or an empty LI. */
-            ul.ph-tv-active > li.ph-tv-branch-hidden,
-            ul.ph-tv-active > li.ph-tv-off-hidden {
+            ul.ph-pt-thread-active > li.ph-pt-thread-branch-hidden,
+            ul.ph-pt-thread-active > li.ph-pt-thread-off-hidden {
                 display: none !important;
             }
             /* Az összes művelet a Thread nézet osztott gombjának menüjében van. */
-            .ph-tv-control {
+            .ph-pt-thread-control {
                 position: relative;
                 display: inline-flex;
                 align-items: stretch;
                 vertical-align: middle;
             }
-            .ph-tv-control > .ph-tv-toggle {
+            .ph-pt-thread-control > .ph-pt-thread-toggle {
                 margin-left: 0 !important;
             }
-            .ph-tv-control.ph-tv-enabled > .ph-tv-toggle {
+            .ph-pt-thread-control.ph-pt-thread-enabled > .ph-pt-thread-toggle {
                 border-top-right-radius: 0 !important;
                 border-bottom-right-radius: 0 !important;
             }
-            .ph-tv-control > .ph-tv-menu-trigger {
+            .ph-pt-thread-control > .ph-pt-thread-menu-trigger {
                 min-width: 26px;
                 margin-left: -1px;
                 padding: 0 7px;
@@ -7313,9 +7313,9 @@
                 justify-content: center;
                 cursor: pointer;
             }
-            .ph-tv-control > .ph-tv-menu-trigger[hidden],
-            .ph-tv-menu[hidden] { display: none !important; }
-            .ph-tv-menu {
+            .ph-pt-thread-control > .ph-pt-thread-menu-trigger[hidden],
+            .ph-pt-thread-menu[hidden] { display: none !important; }
+            .ph-pt-thread-menu {
                 position: absolute;
                 z-index: 1000;
                 top: calc(100% + 5px);
@@ -7329,7 +7329,7 @@
                 color: var(--ph-ui-fg, #222);
                 box-shadow: var(--ph-ui-shadow, 0 5px 18px rgba(0,0,0,.18));
             }
-            .ph-tv-menu .ph-tv-menu-item {
+            .ph-pt-thread-menu .ph-pt-thread-menu-item {
                 display: flex;
                 align-items: center;
                 gap: 9px;
@@ -7346,21 +7346,21 @@
                 white-space: nowrap;
                 cursor: pointer;
             }
-            .ph-tv-menu .ph-tv-menu-item:hover,
-            .ph-tv-menu .ph-tv-menu-item:focus-visible {
+            .ph-pt-thread-menu .ph-pt-thread-menu-item:hover,
+            .ph-pt-thread-menu .ph-pt-thread-menu-item:focus-visible {
                 background: var(--ph-ui-hover, rgba(127,127,127,.12));
                 color: var(--ph-ui-accent-ink, #477baa);
                 outline-offset: -2px;
             }
-            .ph-tv-menu .ph-tv-menu-item + .ph-tv-menu-item {
+            .ph-pt-thread-menu .ph-pt-thread-menu-item + .ph-pt-thread-menu-item {
                 margin-top: 2px;
             }
             @media (max-width: 640px) {
-                ul.ph-tv-active > li.ph-thread > .ph-tv-summary { min-height: 34px; padding: 6px 7px; }
+                ul.ph-pt-thread-active > li.ph-pt-thread-post > .ph-pt-thread-summary { min-height: 34px; padding: 6px 7px; }
             }
             @media (prefers-reduced-motion: reduce) {
-                .ph-tv-connections .ph-tv-path,
-                ul.ph-tv-active > li.ph-thread > .ph-tv-collapse { transition: none !important; }
+                .ph-pt-thread-connections .ph-pt-thread-path,
+                ul.ph-pt-thread-active > li.ph-pt-thread-post > .ph-pt-thread-collapse { transition: none !important; }
             }
         `);
 
@@ -7443,13 +7443,13 @@
             // oldal összes hozzászólásához és az összes SVG-vonalhoz.
             for (const oldId of highlightedIds) {
                 if (selected.has(oldId)) continue;
-                postMap.get(oldId)?.classList.remove('ph-tv-branch-hover');
-                connectorCache.get(oldId)?.group.classList.remove('is-highlighted');
+                postMap.get(oldId)?.classList.remove('ph-pt-thread-branch-hover');
+                connectorCache.get(oldId)?.group.classList.remove('ph-pt-thread-branch-highlighted');
             }
             for (const newId of selected) {
                 if (highlightedIds.has(newId)) continue;
-                postMap.get(newId)?.classList.add('ph-tv-branch-hover');
-                connectorCache.get(newId)?.group.classList.add('is-highlighted');
+                postMap.get(newId)?.classList.add('ph-pt-thread-branch-hover');
+                connectorCache.get(newId)?.group.classList.add('ph-pt-thread-branch-highlighted');
             }
             hoveredBranch = id;
             highlightedIds = selected;
@@ -7465,7 +7465,7 @@
         }
 
         function createPostControls(li, id) {
-            const collapse = makeButton('ph-tv-collapse', 'Hozzászólás és válaszág összecsukása', () => toggleFold(id));
+            const collapse = makeButton('ph-pt-thread-collapse', 'Hozzászólás és válaszág összecsukása', () => toggleFold(id));
             collapse.textContent = '−';
             collapse.addEventListener('mouseenter', () => setHoveredBranch(id));
             collapse.addEventListener('mouseleave', () => setHoveredBranch(null));
@@ -7476,13 +7476,13 @@
             });
             collapse.addEventListener('blur', () => setHoveredBranch(null));
 
-            const summary = makeButton('ph-tv-summary', 'Hozzászólás kibontása', () => toggleFold(id));
+            const summary = makeButton('ph-pt-thread-summary', 'Hozzászólás kibontása', () => toggleFold(id));
             summary.setAttribute('aria-expanded', 'false');
             const author = document.createElement('span');
-            author.className = 'ph-tv-summary-author';
+            author.className = 'ph-pt-thread-summary-author';
             author.textContent = getAuthor(li);
             const meta = document.createElement('span');
-            meta.className = 'ph-tv-summary-meta';
+            meta.className = 'ph-pt-thread-summary-meta';
             summary.append(author, meta);
             li.append(collapse, summary);
         }
@@ -7491,15 +7491,15 @@
         // Hide the entire row only while thread view is active, to avoid orphan
         // collapse buttons and connectors pointing at invisible OFF posts.
         function isOffPostHidden(li) {
-            return li.classList.contains('off-post-hidden') ||
-                !!li.querySelector('.message.off-post-hidden, .message-off.off-post-hidden');
+            return li.classList.contains('ph-pt-off-post-hidden') ||
+                !!li.querySelector('.message.ph-pt-off-post-hidden, .message-off.ph-pt-off-post-hidden');
         }
 
         function syncOffVisibility() {
             if (!threadActive) return;
             let changed = false;
             for (const entry of entries) {
-                if (entry.li.classList.toggle('ph-tv-off-hidden', isOffPostHidden(entry.li))) {
+                if (entry.li.classList.toggle('ph-pt-thread-off-hidden', isOffPostHidden(entry.li))) {
                     changed = true;
                 }
             }
@@ -7534,7 +7534,7 @@
                 const targetDepth = targetId ? depthById.get(targetId) : undefined;
                 const depth = targetDepth === undefined ? 0 : targetDepth + 1;
                 const indent = `${threadIndentForDepth(depth)}px`;
-                editor.classList.add('ph-tv-inline-editor');
+                editor.classList.add('ph-pt-thread-inline-editor');
                 if (editor.style.getPropertyValue('--ph-tv-editor-indent') !== indent) {
                     editor.style.setProperty('--ph-tv-editor-indent', indent);
                 }
@@ -7543,17 +7543,17 @@
 
         function syncPostUi(entry) {
             const li = entry.li;
-            li.classList.add('ph-thread');
-            li.classList.toggle('ph-tv-off-hidden', isOffPostHidden(li));
-            li.classList.toggle('ph-tv-has-children', entry.descendants > 0);
+            li.classList.add('ph-pt-thread-post');
+            li.classList.toggle('ph-pt-thread-off-hidden', isOffPostHidden(li));
+            li.classList.toggle('ph-pt-thread-has-children', entry.descendants > 0);
             // Egy adott LI vezérlőit csak egyszer keressük meg. AJAX-os
             // elemcsere esetén a rebuildTree új entry objektumokat készít.
             if (!entry.ui || entry.ui.button?.parentElement !== li) {
-                if (!li.querySelector(':scope > .ph-tv-collapse')) createPostControls(li, entry.id);
+                if (!li.querySelector(':scope > .ph-pt-thread-collapse')) createPostControls(li, entry.id);
                 entry.ui = {
-                    button: li.querySelector(':scope > .ph-tv-collapse'),
-                    meta: li.querySelector(':scope > .ph-tv-summary .ph-tv-summary-meta'),
-                    author: li.querySelector(':scope > .ph-tv-summary .ph-tv-summary-author')
+                    button: li.querySelector(':scope > .ph-pt-thread-collapse'),
+                    meta: li.querySelector(':scope > .ph-pt-thread-summary .ph-pt-thread-summary-meta'),
+                    author: li.querySelector(':scope > .ph-pt-thread-summary .ph-pt-thread-summary-author')
                 };
             }
             // A változatlan CSS-értékek és szövegek újbóli írása felesleges
@@ -7651,8 +7651,8 @@
             const visible = new Set();
 
             for (const entry of entries) {
-                if (entry.li.classList.contains('ph-tv-branch-hidden') ||
-                    entry.li.classList.contains('ph-tv-off-hidden')) continue;
+                if (entry.li.classList.contains('ph-pt-thread-branch-hidden') ||
+                    entry.li.classList.contains('ph-pt-thread-off-hidden')) continue;
                 const button = entry.ui?.button;
                 if (!button) continue;
                 const rect = button.getBoundingClientRect();
@@ -7720,10 +7720,10 @@
             for (const { parentId, d } of branches) {
                 let cached = connectorCache.get(parentId);
                 if (!cached) {
-                    const group = makeSvgNode('g', { 'class': 'ph-tv-branch', 'data-branch-id': parentId });
-                    const path = makeSvgNode('path', { 'class': 'ph-tv-path', d });
+                    const group = makeSvgNode('g', { 'class': 'ph-pt-thread-branch', 'data-branch-id': parentId });
+                    const path = makeSvgNode('path', { 'class': 'ph-pt-thread-path', d });
                     const hit = makeSvgNode('path', {
-                        'class': 'ph-tv-path-hit', d, 'role': 'button', 'tabindex': '0',
+                        'class': 'ph-pt-thread-path-hit', d, 'role': 'button', 'tabindex': '0',
                         'aria-label': 'Válaszág összecsukása'
                     });
                     const title = makeSvgNode('title');
@@ -7753,7 +7753,7 @@
                     cached.hit.setAttribute('d', d);
                     cached.d = d;
                 }
-                cached.group.classList.toggle('is-highlighted', highlightedIds.has(parentId));
+                cached.group.classList.toggle('ph-pt-thread-branch-highlighted', highlightedIds.has(parentId));
                 fragment.appendChild(cached.group);
                 usedParents.add(parentId);
             }
@@ -7770,7 +7770,7 @@
                 let visibleLines = makeSvgNode('g');
                 visibleLines.appendChild(fragment);
                 covered.forEach((area, index) => {
-                    const clipId = `ph-tv-editor-clip-${index}`;
+                    const clipId = `ph-pt-thread-editor-clip-${index}`;
                     const clip = makeSvgNode('clipPath', {
                         id: clipId, clipPathUnits: 'userSpaceOnUse'
                     });
@@ -7886,8 +7886,8 @@
                     hiddenBy.pop();
                 }
                 const folded = collapsedIds.has(entry.id);
-                entry.li.classList.toggle('ph-tv-branch-hidden', hiddenBy.length > 0);
-                entry.li.classList.toggle('ph-tv-collapsed', folded);
+                entry.li.classList.toggle('ph-pt-thread-branch-hidden', hiddenBy.length > 0);
+                entry.li.classList.toggle('ph-pt-thread-collapsed', folded);
                 const button = entry.ui?.button;
                 if (button) {
                     const expanded = String(!folded);
@@ -7961,7 +7961,7 @@
                     ? 'Reddit-szerű thread nézet kikapcsolása'
                     : 'Reddit-szerű thread nézet bekapcsolása';
                 toggle.setAttribute('aria-pressed', String(threadActive));
-                wrapper.classList.toggle('ph-tv-enabled', threadActive);
+                wrapper.classList.toggle('ph-pt-thread-enabled', threadActive);
                 trigger.hidden = !threadActive;
             }
             if (!threadActive) closeMenus();
@@ -7974,8 +7974,8 @@
             originalOrder = getPostsInDom();
             if (!originalOrder.length) return;
             threadActive = true;
-            ul.classList.add('ph-tv-active');
-            svg = makeSvgNode('svg', { 'class': 'ph-tv-connections', 'aria-hidden': 'false' });
+            ul.classList.add('ph-pt-thread-active');
+            svg = makeSvgNode('svg', { 'class': 'ph-pt-thread-connections', 'aria-hidden': 'false' });
             svg.setAttribute('aria-label', 'Összecsukható válaszágak');
             connectorSignature = null;
             connectorCache.clear();
@@ -8006,19 +8006,19 @@
             depthById.clear();
             highlightedIds.clear();
             lastListWidth = 0;
-            for (const editor of ul.querySelectorAll(':scope > li.msg-editor.ph-tv-inline-editor')) {
-                editor.classList.remove('ph-tv-inline-editor');
+            for (const editor of ul.querySelectorAll(':scope > li.msg-editor.ph-pt-thread-inline-editor')) {
+                editor.classList.remove('ph-pt-thread-inline-editor');
                 editor.style.removeProperty('--ph-tv-editor-indent');
             }
             for (const li of originalOrder) {
-                li.classList.remove('ph-thread', 'ph-tv-collapsed', 'ph-tv-branch-hidden',
-                    'ph-tv-off-hidden', 'ph-tv-has-children', 'ph-tv-branch-hover');
+                li.classList.remove('ph-pt-thread-post', 'ph-pt-thread-collapsed', 'ph-pt-thread-branch-hidden',
+                    'ph-pt-thread-off-hidden', 'ph-pt-thread-has-children', 'ph-pt-thread-branch-hover');
                 li.style.removeProperty('--ph-tv-indent');
                 li.style.removeProperty('--ph-tv-rail-x');
-                li.querySelectorAll(':scope > .ph-tv-collapse, :scope > .ph-tv-summary')
+                li.querySelectorAll(':scope > .ph-pt-thread-collapse, :scope > .ph-pt-thread-summary')
                     .forEach(node => node.remove());
             }
-            ul.classList.remove('ph-tv-active');
+            ul.classList.remove('ph-pt-thread-active');
             reorder(originalOrder);
             entries = [];
             postMap.clear();
@@ -8030,10 +8030,10 @@
 
         function createControls() {
             const wrapper = document.createElement('span');
-            wrapper.className = 'ph-tv-control';
+            wrapper.className = 'ph-pt-thread-control';
             const toggle = document.createElement('a');
             toggle.href = 'javascript:;';
-            toggle.className = 'btn btn-forum ph-tv-toggle';
+            toggle.className = 'btn btn-forum ph-pt-thread-toggle';
             toggle.innerHTML = '<span class="fas fa-code-branch fa-fw"></span> Thread nézet';
             toggle.addEventListener('click', event => {
                 event.preventDefault();
@@ -8043,7 +8043,7 @@
             });
             const trigger = document.createElement('button');
             trigger.type = 'button';
-            trigger.className = 'btn btn-forum ph-tv-menu-trigger';
+            trigger.className = 'btn btn-forum ph-pt-thread-menu-trigger';
             trigger.innerHTML = '<span class="fas fa-chevron-down fa-fw"></span>';
             trigger.title = 'Thread nézet – válaszág műveletek';
             trigger.setAttribute('aria-label', 'Thread nézet műveletek');
@@ -8051,16 +8051,16 @@
             trigger.setAttribute('aria-expanded', 'false');
             trigger.hidden = true;
             const menu = document.createElement('div');
-            menu.className = 'ph-tv-menu';
+            menu.className = 'ph-pt-thread-menu';
             menu.setAttribute('role', 'menu');
             menu.hidden = true;
-            const fold = makeButton('ph-tv-menu-item', 'Összes válaszág összecsukása', () => {
+            const fold = makeButton('ph-pt-thread-menu-item', 'Összes válaszág összecsukása', () => {
                 setAllFolded(true);
                 closeMenus();
             });
             fold.innerHTML = '<span class="fas fa-minus-circle fa-fw"></span> Összecsuk mind';
             fold.setAttribute('role', 'menuitem');
-            const unfold = makeButton('ph-tv-menu-item', 'Összes válaszág kibontása', () => {
+            const unfold = makeButton('ph-pt-thread-menu-item', 'Összes válaszág kibontása', () => {
                 setAllFolded(false);
                 closeMenus();
             });
@@ -8143,7 +8143,7 @@
             });
 
             document.addEventListener('click', event => {
-                if (!event.target.closest('.ph-tv-control')) closeMenus();
+                if (!event.target.closest('.ph-pt-thread-control')) closeMenus();
             }, true);
             document.addEventListener('keydown', event => {
                 if (event.key === 'Escape') closeMenus();
@@ -8178,12 +8178,12 @@
         injectStyleOnce('ph-pt-modern-view-style', `
             /* A Modern nezet kartyai szogletesek es egyetlen, folytonos listat alkotnak.
                A kozos Thread-stilus es a hagyomanyos forumnezet valtozatlan. */
-            ul.ph-mv-active:not(.ph-tv-active) {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) {
                 row-gap: 0 !important;
                 /* Kozos meretlekerdezes a normal es a rejtett fejlecnek. */
-                container: ph-hu-list / inline-size;
+                container: ph-pt-hidden-users-list / inline-size;
             }
-            ul.ph-mv-active:not(.ph-tv-active) > li:is([data-id], .message-featured, .msg-editor) {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li:is([data-id], .message-featured, .msg-editor) {
                 position: relative !important;
                 box-sizing: border-box;
                 min-width: 0;
@@ -8192,23 +8192,23 @@
             }
             /* Az egymas alatt levo kartyak 1px-es kerete kozos valasztovonal
                legyen; a ket szomszedos keret ne adodjon ossze 2px-re. */
-            ul.ph-mv-active:not(.ph-tv-active) > li:is([data-id], .message-featured, .msg-editor)
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li:is([data-id], .message-featured, .msg-editor)
                 + li:is([data-id], .message-featured, .msg-editor) {
                 margin-top: -1px !important;
             }
             /* Az elrejtett hozzaszolas fejlece es a valaszszerkeszto is illeszkedik.
                A nagyobb specificitas felulirja a rejtett szerzok kesobb beszurt CSS-et. */
-            body ul.ph-mv-active:not(.ph-tv-active) > li:is([data-id], .message-featured, .msg-editor) > :is(.message, .message-off, .hidden-bar) {
+            body ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li:is([data-id], .message-featured, .msg-editor) > :is(.message, .message-off, .ph-pt-hidden-users-bar) {
                 border-radius: 0 !important;
                 box-shadow: none !important;
             }
-            body ul.ph-mv-active:not(.ph-tv-active) > li:is([data-id], .message-featured, .msg-editor) > :is(.message, .message-off) > :is(.message-head, .message-body) {
+            body ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li:is([data-id], .message-featured, .msg-editor) > :is(.message, .message-off) > :is(.message-head, .message-body) {
                 border-radius: 0 !important;
             }
             /* A Modern nezetben a szerzo, az akciogombok es az ID/datum
                MINDEN kartya-szelessegen ugyanabban az egyetlen sorban vannak.
                Csak CSS-t valtoztatunk; az eredeti gombok es kezelok megmaradnak. */
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > :is(.message, .message-off) > .message-head {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > :is(.message, .message-off) > .message-head {
                 grid-template-columns: minmax(82px, 1fr) max-content max-content !important;
                 grid-template-rows: auto !important;
                 grid-template-areas: 'author actions info' !important;
@@ -8227,12 +8227,12 @@
                menunel engedjuk el a vagast, egyebkent megmarad az egysoros,
                szuk kepernyon oldalra gorgetheto fejlec. A li sajat retegrendje
                megakadalyozza, hogy a kovetkezo kartya elfedje a menut. */
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id]:has(
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id]:has(
                 .message-head .dropdown-menu.show, .message-head .dropdown.show
             ) {
                 z-index: 60 !important;
             }
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > :is(.message, .message-off) > .message-head:has(
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > :is(.message, .message-off) > .message-head:has(
                 .dropdown-menu.show, .dropdown.show
             ) {
                 position: relative !important;
@@ -8240,11 +8240,11 @@
                 overflow-x: visible !important;
                 overflow-y: visible !important;
             }
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .message-head-btns .dropdown-menu.show {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .message-head-btns .dropdown-menu.show {
                 z-index: 1060 !important;
                 max-width: calc(100vw - 16px);
             }
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > :is(.message, .message-off) > .message-head > .message-head-btns {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > :is(.message, .message-off) > .message-head > .message-head-btns {
                 display: flex !important;
                 flex-wrap: nowrap !important;
                 justify-content: flex-end !important;
@@ -8259,23 +8259,23 @@
                 border-top: 0 !important;
                 white-space: nowrap !important;
             }
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .message-head-btns > :is(a, button, .dropdown, .btn-group) {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .message-head-btns > :is(a, button, .dropdown, .btn-group) {
                 flex: 0 0 auto !important;
                 white-space: nowrap !important;
             }
             /* A kezelofeluletek nem zsugorodnak, a feliratok sem tornek. */
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .message-head-btns :is(a.message-btn, button.message-btn),
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .message-head-btns > :is(a, button) {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .message-head-btns :is(a.message-btn, button.message-btn),
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .message-head-btns > :is(a, button) {
                 min-height: 28px !important;
                 padding: 3px 7px !important;
                 white-space: nowrap !important;
                 overflow-wrap: normal !important;
             }
             /* Hosszu szerzonev/rang helyett harompontos rovidites, nem uj sor. */
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .message-head-user > .user-text {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .message-head-user > .user-text {
                 overflow: hidden;
             }
-            ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .message-head-user .user-class {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .message-head-user .user-class {
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap !important;
@@ -8283,31 +8283,31 @@
             /* Szuk kartyan csokken a belso hezag, de a harom fejlecblokk
                es a gombok tovabbra sem kerulhetnek masodik sorba. */
             @container ph-tv-card (max-width: 639px) {
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > :is(.message, .message-off) > .message-head {
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > :is(.message, .message-off) > .message-head {
                     gap: 0 4px !important;
                     padding: 5px 6px !important;
                 }
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > :is(.message, .message-off) > .message-head > .message-head-user {
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > :is(.message, .message-off) > .message-head > .message-head-user {
                     gap: 4px !important;
                 }
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > :is(.message, .message-off) > .message-head > .message-head-btns {
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > :is(.message, .message-off) > .message-head > .message-head-btns {
                     gap: 0 2px !important;
                 }
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .message-head-btns :is(a.message-btn, button.message-btn),
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .message-head-btns > :is(a, button) {
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .message-head-btns :is(a.message-btn, button.message-btn),
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .message-head-btns > :is(a, button) {
                     padding-inline: 5px !important;
                 }
             }
             /* Az OFF-elrejtes a .message-off elemen (ami gyakran maga az LI),
-               illetve egy belso .message elemen hagyhat off-post-hidden osztalyt.
+               illetve egy belso .message elemen hagyhat ph-pt-off-post-hidden osztalyt.
                Ne csak a kartya torzse tunjon el: a teljes sor keruljon ki. */
-            ul.ph-mv-active:not(.ph-tv-active) > li.off-post-hidden,
-            ul.ph-mv-active:not(.ph-tv-active) > li:has(> :is(.message, .message-off).off-post-hidden) {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li.ph-pt-off-post-hidden,
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li:has(> :is(.message, .message-off).ph-pt-off-post-hidden) {
                 display: none !important;
             }
             /* Az osszefoglalonal nincs gombsor: a kartyafejlec egyetlen soros.
                A temacimet es a frissites datumat a jobb oldali oszlop tartja. */
-            ul.ph-mv-active:not(.ph-tv-active) > li.message-featured:not([data-id]) > .message > .message-head {
+            ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li.message-featured:not([data-id]) > .message > .message-head {
                 grid-template-rows: auto !important;
                 grid-template-areas: 'author info' !important;
             }
@@ -8348,8 +8348,8 @@
             }
             if (!enabled) document.dispatchEvent(new Event('ph-pt-modern-deactivating'));
             active = enabled;
-            ul.classList.toggle('ph-mv-active', active);
-            getFeaturedLists().forEach(list => list.classList.toggle('ph-mv-active', active));
+            ul.classList.toggle('ph-pt-modern-active', active);
+            getFeaturedLists().forEach(list => list.classList.toggle('ph-pt-modern-active', active));
             storage.setItem(STORAGE_KEY, active ? VIEW_STATUS.ON : VIEW_STATUS.OFF);
             updateButtons();
             // A rejtett szerzok fejleceinek interaktiv allapota a nezettel valtozik.
@@ -8359,7 +8359,7 @@
         function makeToggle() {
             const btn = document.createElement('a');
             btn.href = 'javascript:;';
-            btn.className = 'btn btn-forum ph-mv-toggle';
+            btn.className = 'btn btn-forum ph-pt-modern-toggle';
             btn.innerHTML = '<span class="fas fa-layer-group fa-fw"></span> Modern nézet';
             btn.setAttribute('role', 'button');
             btn.addEventListener('click', event => {
@@ -8386,7 +8386,7 @@
             if (storage.getItem(STORAGE_KEY) === VIEW_STATUS.ON) setActive(true);
             else {
                 // Régi állapot ne maradjon fenn az extra listákon sem.
-                getFeaturedLists().forEach(list => list.classList.remove('ph-mv-active'));
+                getFeaturedLists().forEach(list => list.classList.remove('ph-pt-modern-active'));
                 updateButtons();
             }
             return true;
@@ -8441,7 +8441,7 @@
             const el = document.getElementById('msg' + id);
             const row = el?.closest('li[data-id]');
             // A saját maga összecsukott kommentet a rövid, látható sorához görgetjük.
-            return scrollToEl(row?.classList.contains('ph-tv-collapsed') ? row : el, animate);
+            return scrollToEl(row?.classList.contains('ph-pt-thread-collapsed') ? row : el, animate);
         }
 
         window.phPtMessageScroller = {
@@ -8784,7 +8784,7 @@
         function applyHiddenBarStyle() {
             const { base, hover, color } = getHiddenBarColors();
             injectStyleOnce("ph-pt-hidden-bar-style", `
-                .hidden-bar {
+                .ph-pt-hidden-users-bar {
                     background: ${base};
                     color: ${color};
                     font-size: 13px;
@@ -8795,14 +8795,14 @@
                     text-align: center;
                     transition: background 0.2s ease;
                 }
-                .hidden-bar:hover {
+                .ph-pt-hidden-users-bar:hover {
                     background: ${hover};
                 }
                 /* A Modern es Thread nezetben a rejtett szerzok ugyanazt a
                    kompakt fejlecet hasznaljak, mint a Lanc popup. A hagyomanyos
                    nezet eredeti rejtessavja valtozatlan marad. */
-                .ph-hu-card-summary { display: none; }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .hidden-bar {
+                .ph-pt-hidden-users-card-summary { display: none; }
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar {
                     position: relative;
                     z-index: 3;
                     display: flex;
@@ -8829,28 +8829,28 @@
                     /* A hagyomanyos rejtosav animacioja ne kesleltesse az uj hover reteget. */
                     transition: none;
                 }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .hidden-bar[data-ph-card-collapsed="false"] {
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar[data-ph-card-collapsed="false"] {
                     display: none !important;
                 }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .hidden-bar:is(:hover, :focus-visible) {
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar:is(:hover, :focus-visible) {
                     /* Pontosan ugyanaz a kiemelo reteg, mint a felfedett fejlecen. */
                     background-image: linear-gradient(var(--ph-ui-hover), var(--ph-ui-hover)) !important;
                 }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .hidden-bar:focus-visible {
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar:focus-visible {
                     outline: 2px solid var(--ph-ui-accent-ink);
                     outline-offset: -2px;
                 }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .hidden-bar > .ph-hu-bar-label {
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar > .ph-pt-hidden-users-bar-label {
                     display: none;
                 }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .hidden-bar > .ph-hu-card-summary {
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar > .ph-pt-hidden-users-card-summary {
                     display: flex;
                     align-items: center;
                     width: 100%;
                     min-width: 0;
                     gap: 9px;
                 }
-                .ph-hu-card-face {
+                .ph-pt-hidden-users-card-face {
                     position: relative;
                     display: inline-flex;
                     flex: 0 0 32px;
@@ -8865,8 +8865,8 @@
                     box-sizing: border-box;
                     font-size: 13px;
                 }
-                .ph-hu-card-face.has-avatar { background: #fff; }
-                .ph-hu-card-avatar {
+                .ph-pt-hidden-users-card-face.ph-pt-avatar-present { background: #fff; }
+                .ph-pt-hidden-users-card-avatar {
                     position: absolute;
                     inset: 0;
                     display: block;
@@ -8875,7 +8875,7 @@
                     object-fit: contain;
                     pointer-events: none;
                 }
-                .ph-hu-card-face.has-avatar::before {
+                .ph-pt-hidden-users-card-face.ph-pt-avatar-present::before {
                     content: '';
                     position: absolute;
                     inset: 0;
@@ -8883,16 +8883,16 @@
                     background: rgba(15, 23, 32, .27);
                     pointer-events: none;
                 }
-                .ph-hu-card-face .fa-eye-slash {
+                .ph-pt-hidden-users-card-face .fa-eye-slash {
                     position: relative;
                     z-index: 2;
                     pointer-events: none;
                 }
-                .ph-hu-card-face.has-avatar .fa-eye-slash {
+                .ph-pt-hidden-users-card-face.ph-pt-avatar-present .fa-eye-slash {
                     color: #fff;
                     text-shadow: 0 1px 3px rgba(0, 0, 0, .85);
                 }
-                .ph-hu-card-copy {
+                .ph-pt-hidden-users-card-copy {
                     display: flex;
                     flex: 1 1 auto;
                     flex-direction: column;
@@ -8901,18 +8901,18 @@
                     gap: 2px;
                     line-height: 1.25;
                 }
-                .ph-hu-card-author {
+                .ph-pt-hidden-users-card-author {
                     color: var(--ph-ui-fg);
                     font-size: 13px;
                     font-weight: 700;
                     overflow-wrap: anywhere;
                 }
-                .ph-hu-card-status {
+                .ph-pt-hidden-users-card-status {
                     color: var(--ph-ui-muted);
                     font-size: 11px;
                     font-weight: 400;
                 }
-                .ph-hu-card-chevron {
+                .ph-pt-hidden-users-card-chevron {
                     display: inline-flex;
                     flex: 0 0 24px;
                     width: 24px;
@@ -8928,16 +8928,16 @@
                 /* Thread: collapsed author details match the normal card header.
                    The avatar, author offset, line spacing and rank-sized status
                    are identical; only the action-button row remains hidden. */
-                ul.ph-tv-active:not(.ph-mv-active) > li[data-id] > .hidden-bar {
+                ul.ph-pt-thread-active:not(.ph-pt-modern-active) > li[data-id] > .ph-pt-hidden-users-bar {
                     min-height: 0;
                     gap: 8px;
                     padding: 7px 11px 6px;
                 }
-                ul.ph-tv-active:not(.ph-mv-active) > li[data-id] > .hidden-bar > .ph-hu-card-summary,
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > .hidden-bar > .ph-hu-card-summary {
+                ul.ph-pt-thread-active:not(.ph-pt-modern-active) > li[data-id] > .ph-pt-hidden-users-bar > .ph-pt-hidden-users-card-summary,
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar > .ph-pt-hidden-users-card-summary {
                     gap: 8px;
                 }
-                ul.ph-tv-active > li[data-id] .ph-hu-card-face {
+                ul.ph-pt-thread-active > li[data-id] .ph-pt-hidden-users-card-face {
                     flex: 0 0 40px;
                     width: 40px;
                     height: 40px;
@@ -8945,7 +8945,7 @@
                     border-radius: 9px;
                 }
                 /* Keep the image full size; draw its frame as an overlay. */
-                ul.ph-tv-active > li[data-id] .ph-hu-card-face::after {
+                ul.ph-pt-thread-active > li[data-id] .ph-pt-hidden-users-card-face::after {
                     content: '';
                     position: absolute;
                     inset: 0;
@@ -8955,24 +8955,24 @@
                     border-radius: inherit;
                     pointer-events: none;
                 }
-                ul.ph-tv-active > li[data-id] .ph-hu-card-copy,
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .ph-hu-card-copy {
+                ul.ph-pt-thread-active > li[data-id] .ph-pt-hidden-users-card-copy,
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .ph-pt-hidden-users-card-copy {
                     gap: 3px;
                 }
-                ul.ph-tv-active > li[data-id] :is(.ph-hu-card-author, .ph-hu-card-status),
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] :is(.ph-hu-card-author, .ph-hu-card-status) {
+                ul.ph-pt-thread-active > li[data-id] :is(.ph-pt-hidden-users-card-author, .ph-pt-hidden-users-card-status),
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] :is(.ph-pt-hidden-users-card-author, .ph-pt-hidden-users-card-status) {
                     min-width: 0;
                     max-width: 100%;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     white-space: nowrap;
                 }
-                ul.ph-tv-active > li[data-id] .ph-hu-card-status,
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .ph-hu-card-status {
+                ul.ph-pt-thread-active > li[data-id] .ph-pt-hidden-users-card-status,
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .ph-pt-hidden-users-card-status {
                     font-size: 12px;
                 }
                 @media (max-width: 640px) {
-                    ul.ph-tv-active > li[data-id] .ph-hu-card-face {
+                    ul.ph-pt-thread-active > li[data-id] .ph-pt-hidden-users-card-face {
                         flex-basis: 34px;
                         width: 34px;
                         height: 34px;
@@ -8980,12 +8980,12 @@
                 }
 
                 /* Modern: preserve the previously verified single-row sizing. */
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > .hidden-bar {
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar {
                     min-height: 54px;
                     gap: 8px;
                     padding: 6px 10px;
                 }
-                ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .ph-hu-card-face {
+                ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .ph-pt-hidden-users-card-face {
                     flex: 0 0 40px;
                     width: 40px;
                     height: 40px;
@@ -8994,50 +8994,50 @@
                 /* A Modern kartyak sajat szelessege iranyitja a normal fejlec
                    kontenerlekerdezeset. Ugyanazt a kuszobot hasznaljuk a rejtett
                    fejlechez is, igy szuk asztali oldalsavnal sem lesz 2px ugras. */
-                @container ph-hu-list (max-width: 639px) {
-                    ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > .hidden-bar {
+                @container ph-pt-hidden-users-list (max-width: 639px) {
+                    ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar {
                         min-height: 52px;
                         padding: 5px 6px;
                     }
-                    ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > .hidden-bar > .ph-hu-card-summary {
+                    ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar > .ph-pt-hidden-users-card-summary {
                         gap: 4px;
                     }
                 }
                 @media (max-width: 640px) {
-                    ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > .hidden-bar {
+                    ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar {
                         min-height: 46px;
                         padding: 5px 6px;
                     }
-                    ul.ph-mv-active:not(.ph-tv-active) > li[data-id] .ph-hu-card-face {
+                    ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] .ph-pt-hidden-users-card-face {
                         flex-basis: 34px;
                         width: 34px;
                         height: 34px;
                     }
-                    ul.ph-mv-active:not(.ph-tv-active) > li[data-id] > .hidden-bar > .ph-hu-card-summary {
+                    ul.ph-pt-modern-active:not(.ph-pt-thread-active) > li[data-id] > .ph-pt-hidden-users-bar > .ph-pt-hidden-users-card-summary {
                         gap: 4px;
                     }
                 }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .message > .message-head.ph-hu-card-toggle-head {
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .message > .message-head.ph-pt-hidden-users-card-toggle-head {
                     cursor: pointer;
                 }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .message > .message-head.ph-hu-card-toggle-head:is(:hover, :focus-visible) {
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .message > .message-head.ph-pt-hidden-users-card-toggle-head:is(:hover, :focus-visible) {
                     /* A colorize fejlec !important hatteret is megtartja, es erre kerul a hover. */
                     background-image: linear-gradient(var(--ph-ui-hover), var(--ph-ui-hover)) !important;
                 }
-                ul:is(.ph-mv-active:not(.ph-tv-active), .ph-tv-active) > li[data-id] > .message > .message-head.ph-hu-card-toggle-head:focus-visible {
+                ul:is(.ph-pt-modern-active:not(.ph-pt-thread-active), .ph-pt-thread-active) > li[data-id] > .message > .message-head.ph-pt-hidden-users-card-toggle-head:focus-visible {
                     outline: 2px solid var(--ph-ui-accent-ink);
                     outline-offset: -2px;
                 }
-                .ph-collapsible {
+                .ph-pt-collapsible {
                     transition: max-height 0.4s ease;
                     overflow: visible;
                 }
-                .ph-collapsible[data-collapsed="true"] {
+                .ph-pt-collapsible[data-collapsed="true"] {
                     overflow: hidden;
                 }
                 /* Modern és Thread nézetben azonos kártya-/sávanimáció:
                    a végállapotot csak a 380 ms átmenet végén állítjuk be. */
-                ul:is(.ph-mv-active, .ph-tv-active) > li.ph-hu-transitioning > .message.ph-collapsible {
+                ul:is(.ph-pt-modern-active, .ph-pt-thread-active) > li.ph-pt-hidden-users-transitioning > .message.ph-pt-collapsible {
                     box-sizing: border-box !important;
                     min-height: 0 !important;
                     max-height: none !important;
@@ -9046,7 +9046,7 @@
                                 border-width 380ms cubic-bezier(.4, 0, .2, 1),
                                 opacity 290ms ease !important;
                 }
-                ul:is(.ph-mv-active, .ph-tv-active) > li.ph-hu-transitioning > .hidden-bar {
+                ul:is(.ph-pt-modern-active, .ph-pt-thread-active) > li.ph-pt-hidden-users-transitioning > .ph-pt-hidden-users-bar {
                     box-sizing: border-box !important;
                     min-height: 0 !important;
                     overflow: hidden !important;
@@ -9056,8 +9056,8 @@
                                 opacity 290ms ease !important;
                 }
                 @media (prefers-reduced-motion: reduce) {
-                    ul:is(.ph-mv-active, .ph-tv-active) > li.ph-hu-transitioning > .message.ph-collapsible,
-                    ul:is(.ph-mv-active, .ph-tv-active) > li.ph-hu-transitioning > .hidden-bar {
+                    ul:is(.ph-pt-modern-active, .ph-pt-thread-active) > li.ph-pt-hidden-users-transitioning > .message.ph-pt-collapsible,
+                    ul:is(.ph-pt-modern-active, .ph-pt-thread-active) > li.ph-pt-hidden-users-transitioning > .ph-pt-hidden-users-bar {
                         transition: none !important;
                     }
                 }
@@ -9079,12 +9079,12 @@
             'border-width', 'padding', 'transition'];
 
         function inCardView(li) {
-            if (!li.parentElement?.matches('ul.ph-mv-active:not(.ph-tv-active), ul.ph-tv-active')) return false;
+            if (!li.parentElement?.matches('ul.ph-pt-modern-active:not(.ph-pt-thread-active), ul.ph-pt-thread-active')) return false;
             // Összecsukott vagy más okból láthatatlan válaszágban nincs
             // ténylegesen animálható kártya. Ilyenkor az állapotot azonnal állítjuk.
-            if (li.classList.contains('ph-tv-collapsed') ||
-                li.classList.contains('ph-tv-branch-hidden') ||
-                li.classList.contains('ph-tv-off-hidden')) return false;
+            if (li.classList.contains('ph-pt-thread-collapsed') ||
+                li.classList.contains('ph-pt-thread-branch-hidden') ||
+                li.classList.contains('ph-pt-thread-off-hidden')) return false;
             const msg = li.querySelector(':scope > .message');
             return getComputedStyle(li).display !== 'none' && !!msg &&
                 getComputedStyle(msg).display !== 'none';
@@ -9124,7 +9124,7 @@
         }
 
         function inCardHeaderView(li) {
-            return !!li.parentElement?.matches('ul.ph-mv-active:not(.ph-tv-active), ul.ph-tv-active');
+            return !!li.parentElement?.matches('ul.ph-pt-modern-active:not(.ph-pt-thread-active), ul.ph-pt-thread-active');
         }
 
         // A fejlec mar eredetileg is tartalmazhat linkeket/gombokat; az eredeti
@@ -9154,14 +9154,14 @@
                 if (!originalCardHeadAttrs.has(head)) {
                     originalCardHeadAttrs.set(head, cardHeadAttrs.map(attr => [attr, head.getAttribute(attr)]));
                 }
-                head.classList.add('ph-hu-card-toggle-head');
+                head.classList.add('ph-pt-hidden-users-card-toggle-head');
                 head.tabIndex = 0;
                 head.setAttribute('role', 'button');
                 head.setAttribute('aria-expanded', 'true');
                 head.setAttribute('aria-label', `${getForumPostAuthor(msg)} hozzászólásának újra elrejtése`);
                 head.title = 'Kattints a fejlécre a hozzászólás elrejtéséhez';
             } else {
-                head.classList.remove('ph-hu-card-toggle-head');
+                head.classList.remove('ph-pt-hidden-users-card-toggle-head');
                 const originals = originalCardHeadAttrs.get(head);
                 if (originals) {
                     for (const [attr, value] of originals) {
@@ -9174,7 +9174,7 @@
         }
 
         function setHiddenBarLabel(bar, collapsed, author) {
-            const label = bar.querySelector('.ph-hu-bar-label');
+            const label = bar.querySelector('.ph-pt-hidden-users-bar-label');
             if (label) label.textContent = `${collapsed ? 'Rejtett' : 'Elrejtés'} – ${author}`;
         }
 
@@ -9211,30 +9211,30 @@
 
         function makeHiddenBar(li, msg, author) {
             const bar = document.createElement('div');
-            bar.className = 'hidden-bar';
+            bar.className = 'ph-pt-hidden-users-bar';
             const legacyLabel = document.createElement('span');
-            legacyLabel.className = 'ph-hu-bar-label';
+            legacyLabel.className = 'ph-pt-hidden-users-bar-label';
             legacyLabel.textContent = `Rejtett – ${author}`;
             const summary = document.createElement('span');
-            summary.className = 'ph-hu-card-summary';
+            summary.className = 'ph-pt-hidden-users-card-summary';
             const face = document.createElement('span');
-            face.className = 'ph-hu-card-face';
+            face.className = 'ph-pt-hidden-users-card-face';
             // A forumban levo avatar kepet mutatjuk a szem ikon alatt.
             const sourceAvatar = msg.querySelector(
                 '.message-head-user .user-face img, .message-body-user .user-face img');
             const avatarSrc = sourceAvatar?.currentSrc || sourceAvatar?.getAttribute('src');
             if (avatarSrc) {
                 const hiddenAvatar = document.createElement('img');
-                hiddenAvatar.className = 'ph-hu-card-avatar';
+                hiddenAvatar.className = 'ph-pt-hidden-users-card-avatar';
                 hiddenAvatar.src = avatarSrc;
                 hiddenAvatar.alt = '';
                 hiddenAvatar.loading = 'lazy';
                 hiddenAvatar.decoding = 'async';
                 hiddenAvatar.addEventListener('error', () => {
                     hiddenAvatar.remove();
-                    face.classList.remove('has-avatar');
+                    face.classList.remove('ph-pt-avatar-present');
                 }, {once: true});
-                face.classList.add('has-avatar');
+                face.classList.add('ph-pt-avatar-present');
                 face.appendChild(hiddenAvatar);
             }
             const hiddenIcon = document.createElement('span');
@@ -9242,16 +9242,16 @@
             hiddenIcon.setAttribute('aria-hidden', 'true');
             face.appendChild(hiddenIcon);
             const copy = document.createElement('span');
-            copy.className = 'ph-hu-card-copy';
+            copy.className = 'ph-pt-hidden-users-card-copy';
             const name = document.createElement('strong');
-            name.className = 'ph-hu-card-author';
+            name.className = 'ph-pt-hidden-users-card-author';
             name.textContent = author;
             const status = document.createElement('small');
-            status.className = 'ph-hu-card-status';
+            status.className = 'ph-pt-hidden-users-card-status';
             status.textContent = 'Hozzászólás elrejtve';
             copy.append(name, status);
             const arrow = document.createElement('span');
-            arrow.className = 'ph-hu-card-chevron fas fa-chevron-down';
+            arrow.className = 'ph-pt-hidden-users-card-chevron fas fa-chevron-down';
             arrow.setAttribute('aria-hidden', 'true');
             summary.append(face, copy, arrow);
             bar.append(legacyLabel, summary);
@@ -9268,8 +9268,8 @@
         }
 
         function finishUserState(li, msg, bar, collapsed, removeBar) {
-            li.classList.remove('ph-hu-transitioning');
-            msg.classList.toggle('ph-collapsible', !removeBar);
+            li.classList.remove('ph-pt-hidden-users-transitioning');
+            msg.classList.toggle('ph-pt-collapsible', !removeBar);
             if (removeBar) {
                 delete msg.dataset.collapsed;
                 msg.style.removeProperty('max-height');
@@ -9280,7 +9280,7 @@
                 setHiddenBarLabel(bar, collapsed, getForumPostAuthor(msg));
             }
             syncCardHiddenControls(li, msg, bar);
-            if (li.parentElement?.classList.contains('ph-tv-active')) {
+            if (li.parentElement?.classList.contains('ph-pt-thread-active')) {
                 document.dispatchEvent(new Event('ph-pt-hidden-post-visibility-changed'));
             }
         }
@@ -9312,10 +9312,10 @@
                 return;
             }
 
-            msg.classList.add('ph-collapsible');
+            msg.classList.add('ph-pt-collapsible');
             // Az attribútumhoz kötött végállapot nem aktiválódhat az animáció előtt.
             msg.dataset.collapsed = 'false';
-            li.classList.add('ph-hu-transitioning');
+            li.classList.add('ph-pt-hidden-users-transitioning');
             msg.style.setProperty('transition', 'none', 'important');
             msg.style.setProperty('max-height', 'none', 'important');
             msg.style.setProperty('min-height', '0px', 'important');
@@ -9377,7 +9377,7 @@
         // Modern/Thread nézetben felfedve a teljes fejlec a visszarejtes felulete. A benne levo
         // hivatkozasok es gombok tovabbra is a sajat muveletuket vegzik.
         function handleCardHeaderToggle(event) {
-            const head = event.target.closest?.('.message-head.ph-hu-card-toggle-head');
+            const head = event.target.closest?.('.message-head.ph-pt-hidden-users-card-toggle-head');
             if (!head || !inCardHeaderView(head.closest('li[data-id]'))) return;
             const interactive = event.type === 'click' && event.target.closest(
                 'a, button, input, select, textarea, label, [contenteditable="true"], '
@@ -9389,7 +9389,7 @@
                 (event.key !== 'Enter' && event.key !== ' '))) return;
             const li = head.closest('li[data-id]');
             const msg = li?.querySelector(':scope > .message');
-            const bar = li?.querySelector(':scope > .hidden-bar');
+            const bar = li?.querySelector(':scope > .ph-pt-hidden-users-bar');
             if (!msg || !bar || msg.dataset.collapsed === 'true') return;
             if (event.type === 'keydown') {
                 event.preventDefault();
@@ -9403,7 +9403,7 @@
         for (const eventName of ['ph-pt-modern-view-changed', 'ph-pt-thread-view-changed']) {
             document.addEventListener(eventName, () => {
                 getForumPosts().forEach(li => {
-                    const bar = li.querySelector(':scope > .hidden-bar');
+                    const bar = li.querySelector(':scope > .ph-pt-hidden-users-bar');
                     const msg = li.querySelector(':scope > .message');
                     if (msg && bar) syncCardHiddenControls(li, msg, bar);
                 });
@@ -9426,7 +9426,7 @@
                 if (!msg) return;
                 const author = getForumPostAuthor(msg);
                 const isHidden = hiddenUsers.includes(author);
-                let bar = li.querySelector('.hidden-bar');
+                let bar = li.querySelector('.ph-pt-hidden-users-bar');
                 const running = userTransitions.get(msg);
                 // A MutationObserver nem szakíthatja félbe az animációt.
                 if (running && !animate) return;
@@ -9442,7 +9442,7 @@
                             animateCardUser(li, msg, bar, true, false, true);
                         } else {
                             msg.dataset.collapsed = 'true';
-                            msg.classList.add('ph-collapsible');
+                            msg.classList.add('ph-pt-collapsible');
                             msg.style.maxHeight = '0px';
                             li.prepend(bar);
                             syncCardHiddenControls(li, msg, bar);
@@ -9459,7 +9459,7 @@
                         bar.remove();
                         msg.style.removeProperty('max-height');
                         delete msg.dataset.collapsed;
-                        msg.classList.remove('ph-collapsible');
+                        msg.classList.remove('ph-pt-collapsible');
                         syncCardHiddenControls(li, msg, bar);
                     }
                 }
@@ -9504,13 +9504,13 @@
             const dropdown = li.querySelector(".dropdown-menu");
             if (!dropdown) return;
 
-            if (dropdown.querySelector(".ph-hide-user-toggle")) return;
+            if (dropdown.querySelector(".ph-pt-hidden-users-toggle")) return;
 
             const divider = document.createElement("div");
             divider.className = "dropdown-divider";
 
             const a = document.createElement("a");
-            a.className = "dropdown-item ph-hide-user-toggle";
+            a.className = "dropdown-item ph-pt-hidden-users-toggle";
             a.href = "javascript:;";
 
             function refreshText() {
@@ -9569,29 +9569,29 @@
             phPtSyncThemeAttr();
 
             const overlay = document.createElement("div");
-            overlay.className = "ph-pt-modal ph-editor-overlay";
+            overlay.className = "ph-pt-modal ph-pt-hidden-users-overlay";
 
             const panel = document.createElement("div");
-            panel.className = "ph-pt-dialog ph-editor-panel";
+            panel.className = "ph-pt-dialog ph-pt-hidden-users-panel";
             panel.setAttribute('role', 'dialog');
             panel.setAttribute('aria-modal', 'true');
-            panel.setAttribute('aria-labelledby', 'ph-hidden-users-title');
+            panel.setAttribute('aria-labelledby', 'ph-pt-hidden-users-title');
 
             const header = document.createElement("div");
-            header.className = "ph-dialog-head";
+            header.className = "ph-pt-dialog-head";
             header.innerHTML = `
-                <div class="ph-dialog-title-wrap">
-                    <span class="ph-dialog-mark"><span class="fas fa-eye-slash"></span></span>
+                <div class="ph-pt-dialog-title-wrap">
+                    <span class="ph-pt-dialog-mark"><span class="fas fa-eye-slash"></span></span>
                     <span>
-                        <strong id="ph-hidden-users-title" class="ph-dialog-title">Rejtett felhasználók</strong>
-                        <small class="ph-dialog-subtitle">A témában látható és elrejtett szerzők kezelése</small>
+                        <strong id="ph-pt-hidden-users-title" class="ph-pt-dialog-title">Rejtett felhasználók</strong>
+                        <small class="ph-pt-dialog-subtitle">A témában látható és elrejtett szerzők kezelése</small>
                     </span>
                 </div>
             `;
 
             const closeBtn = document.createElement("button");
             closeBtn.type = "button";
-            closeBtn.className = "ph-icon-btn ph-dialog-close";
+            closeBtn.className = "ph-pt-icon-btn ph-pt-dialog-close";
             closeBtn.title = "Bezárás";
             closeBtn.setAttribute('aria-label', 'Bezárás');
             closeBtn.innerHTML = '<span class="fas fa-times"></span>';
@@ -9599,42 +9599,42 @@
             header.appendChild(closeBtn);
 
             const body = document.createElement("div");
-            body.className = "ph-dialog-body";
+            body.className = "ph-pt-dialog-body";
 
             // ===== Lista konténerek =====
             const container = document.createElement("div");
-            container.className = "dual-list-container";
+            container.className = "ph-pt-hidden-users-dual-list-container";
 
             const leftColumn = document.createElement("div");
-            leftColumn.className = "dual-list-column";
-            leftColumn.innerHTML = '<div class="dual-list-label">Látható a témában</div>';
+            leftColumn.className = "ph-pt-hidden-users-dual-list-column";
+            leftColumn.innerHTML = '<div class="ph-pt-hidden-users-dual-list-label">Látható a témában</div>';
             const leftList = document.createElement("div");
-            leftList.className = "dual-list";
+            leftList.className = "ph-pt-hidden-users-dual-list";
             leftColumn.appendChild(leftList);
 
             const rightColumn = document.createElement("div");
-            rightColumn.className = "dual-list-column";
-            rightColumn.innerHTML = '<div class="dual-list-label">Rejtett</div>';
+            rightColumn.className = "ph-pt-hidden-users-dual-list-column";
+            rightColumn.innerHTML = '<div class="ph-pt-hidden-users-dual-list-label">Rejtett</div>';
             const rightList = document.createElement("div");
-            rightList.className = "dual-list";
+            rightList.className = "ph-pt-hidden-users-dual-list";
             rightColumn.appendChild(rightList);
 
             const buttonsDiv = document.createElement("div");
-            buttonsDiv.className = "dual-list-buttons";
+            buttonsDiv.className = "ph-pt-hidden-users-dual-list-buttons";
 
             const btnRight = document.createElement("button");
             btnRight.type = "button";
-            btnRight.className = "ph-icon-btn ph-dual-move";
+            btnRight.className = "ph-pt-icon-btn ph-pt-hidden-users-move";
             btnRight.title = "Kijelöltek elrejtése";
             btnRight.setAttribute('aria-label', 'Kijelöltek elrejtése');
-            btnRight.innerHTML = '<span class="fas fa-arrow-right fa-fw ph-dual-desktop"></span><span class="fas fa-arrow-down fa-fw ph-dual-mobile"></span>';
+            btnRight.innerHTML = '<span class="fas fa-arrow-right fa-fw ph-pt-hidden-users-desktop"></span><span class="fas fa-arrow-down fa-fw ph-pt-hidden-users-mobile"></span>';
 
             const btnLeft = document.createElement("button");
             btnLeft.type = "button";
-            btnLeft.className = "ph-icon-btn ph-dual-move";
+            btnLeft.className = "ph-pt-icon-btn ph-pt-hidden-users-move";
             btnLeft.title = "Kijelöltek feloldása";
             btnLeft.setAttribute('aria-label', 'Kijelöltek feloldása');
-            btnLeft.innerHTML = '<span class="fas fa-arrow-left fa-fw ph-dual-desktop"></span><span class="fas fa-arrow-up fa-fw ph-dual-mobile"></span>';
+            btnLeft.innerHTML = '<span class="fas fa-arrow-left fa-fw ph-pt-hidden-users-desktop"></span><span class="fas fa-arrow-up fa-fw ph-pt-hidden-users-mobile"></span>';
 
             buttonsDiv.append(btnRight, btnLeft);
             container.append(leftColumn, buttonsDiv, rightColumn);
@@ -9642,17 +9642,17 @@
 
             // ===== Gombok mentés / mégse =====
             const footer = document.createElement("div");
-            footer.className = "ph-dialog-footer";
+            footer.className = "ph-pt-dialog-footer";
 
             const summary = document.createElement("span");
-            summary.className = "ph-dialog-note ph-hidden-summary";
+            summary.className = "ph-pt-dialog-note ph-pt-hidden-users-summary";
 
             const editorButtonsDiv = document.createElement("div");
-            editorButtonsDiv.className = "ph-dialog-buttons editor-buttons";
+            editorButtonsDiv.className = "ph-pt-dialog-buttons ph-pt-hidden-users-editor-buttons";
 
             const cancelBtn = document.createElement("button");
             cancelBtn.textContent = "Mégse";
-            cancelBtn.className = "btn btn-sm btn-forum ph-secondary-btn";
+            cancelBtn.className = "btn btn-sm btn-forum ph-pt-secondary-btn";
 
             const saveBtn = document.createElement("button");
             saveBtn.innerHTML = 'Mentés';
@@ -9692,11 +9692,11 @@
 
             function makeUserListItem(user) {
                 const row = document.createElement('div');
-                row.className = 'dual-list-item';
+                row.className = 'ph-pt-hidden-users-dual-list-item';
                 row.dataset.user = user;
 
                 const face = document.createElement('span');
-                face.className = 'dual-list-avatar';
+                face.className = 'ph-pt-hidden-users-dual-list-avatar';
                 face.setAttribute('aria-hidden', 'true');
                 const fallback = document.createElement('span');
                 fallback.className = 'fas fa-user';
@@ -9713,10 +9713,10 @@
                 }
 
                 const name = document.createElement('span');
-                name.className = 'dual-list-user-name';
+                name.className = 'ph-pt-hidden-users-dual-list-user-name';
                 name.textContent = user;
                 row.append(face, name);
-                row.addEventListener('click', () => row.classList.toggle('selected'));
+                row.addEventListener('click', () => row.classList.toggle('ph-pt-hidden-users-selected'));
                 return row;
             }
 
@@ -9741,16 +9741,16 @@
 
             // ===== Nyilak – csak a temp listát módosítják =====
             btnRight.addEventListener("click", () => {
-                Array.from(leftList.querySelectorAll(".dual-list-item.selected")).forEach(div => {
-                    div.classList.remove("selected");
+                Array.from(leftList.querySelectorAll(".ph-pt-hidden-users-dual-list-item.ph-pt-hidden-users-selected")).forEach(div => {
+                    div.classList.remove("ph-pt-hidden-users-selected");
                     if (!tempHiddenUsers.includes(div.dataset.user)) tempHiddenUsers.push(div.dataset.user);
                 });
                 refreshLists();
             });
 
             btnLeft.addEventListener("click", () => {
-                Array.from(rightList.querySelectorAll(".dual-list-item.selected")).forEach(div => {
-                    div.classList.remove("selected");
+                Array.from(rightList.querySelectorAll(".ph-pt-hidden-users-dual-list-item.ph-pt-hidden-users-selected")).forEach(div => {
+                    div.classList.remove("ph-pt-hidden-users-selected");
                     tempHiddenUsers = tempHiddenUsers.filter(u => u !== div.dataset.user);
                 });
                 refreshLists();
@@ -9837,17 +9837,17 @@
 
         function initStyle() {
             injectStyleOnce("ph-pt-mark-new-posts-style",  `
-                .ph-new-post-header {
+                .ph-pt-unread-header {
                     box-shadow: var(--ph-mark-color) 5px 0 0 0 inset !important;
                     transition: box-shadow 1s ease;
                 }
                 /* A klasszikus nezet megtartja a fejléc belső jelolocsikjat.
                    Modern/Thread: a kartya szines kerete szabad marad, az
                    olvasatlan bejegyzest a fejlecben az ID elotti UJ cimke jelzi. */
-                ul:is(.ph-tv-active, .ph-mv-active) > li[data-id] > .message > .message-head.ph-new-post-header {
+                ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li[data-id] > .message > .message-head.ph-pt-unread-header {
                     box-shadow: none !important;
                 }
-                ul:is(.ph-tv-active, .ph-mv-active) > li[data-id] > .message > .message-head.ph-new-post-header > .message-head-infos > .message-id {
+                ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li[data-id] > .message > .message-head.ph-pt-unread-header > .message-head-infos > .message-id {
                     display: inline-flex !important;
                     flex: 0 0 auto !important;
                     align-items: center !important;
@@ -9855,7 +9855,7 @@
                     gap: 6px;
                     white-space: nowrap;
                 }
-                ul:is(.ph-tv-active, .ph-mv-active) > li[data-id] > .message > .message-head.ph-new-post-header > .message-head-infos > .message-id::before {
+                ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li[data-id] > .message > .message-head.ph-pt-unread-header > .message-head-infos > .message-id::before {
                     content: 'ÚJ';
                     display: inline-flex;
                     flex: 0 0 auto;
@@ -9874,7 +9874,7 @@
                     text-decoration: none;
                     white-space: nowrap;
                 }
-                body[data-theme="dark"] ul:is(.ph-tv-active, .ph-mv-active) > li[data-id] > .message > .message-head.ph-new-post-header > .message-head-infos > .message-id::before {
+                body[data-theme="dark"] ul:is(.ph-pt-thread-active, .ph-pt-modern-active) > li[data-id] > .message > .message-head.ph-pt-unread-header > .message-head-infos > .message-id::before {
                     box-shadow: 0 0 0 1px rgba(255, 255, 255, .3);
                 }
                 .pager-navbar li.ph-pt-unread-nav-item {
@@ -9943,7 +9943,7 @@
             let first = null;
 
             document.querySelectorAll('li[data-id]').forEach(li => {
-                if (!li.querySelector('.message-head.ph-new-post-header')) return;
+                if (!li.querySelector('.message-head.ph-pt-unread-header')) return;
 
                 const id = Number(li.dataset.id);
                 if (!Number.isSafeInteger(id) || id <= 0) return;
@@ -10091,7 +10091,7 @@
                 const header = comment.querySelector(".message-head");
 
                 if (id && header && id > baseId) {
-                    header.classList.add("ph-new-post-header");
+                    header.classList.add("ph-pt-unread-header");
                 }
             });
 
@@ -10492,47 +10492,47 @@
 
         function injectCssOnce() {
             injectStyleOnce("ph-pt-kek-sh-uploader-style", `
-                #ph-kek-upload {
+                #ph-pt-kek-upload {
                     width: 100%; min-width: 0; margin: 16px 0 4px; overflow: hidden;
                     border: 1px solid var(--ph-ui-border, rgba(0,0,0,.12));
                     border-radius: 12px; color: var(--ph-ui-fg, #202124);
                     background: var(--ph-ui-bg, #fff);
                     font: inherit; font-size: 12px;
                 }
-                #ph-kek-upload, #ph-kek-upload * { box-sizing: border-box; }
-                #ph-kek-upload button, #ph-kek-upload input { font: inherit; }
-                #ph-kek-upload button { cursor: pointer; }
-                #ph-kek-upload button:disabled { opacity: .55; cursor: not-allowed; }
-                #ph-kek-upload button:focus-visible,
-                #ph-kek-upload a:focus-visible { outline: 2px solid var(--ph-ui-accent, #4f7fb2); outline-offset: 2px; }
-                #ph-kek-upload [hidden] { display: none !important; }
+                #ph-pt-kek-upload, #ph-pt-kek-upload * { box-sizing: border-box; }
+                #ph-pt-kek-upload button, #ph-pt-kek-upload input { font: inherit; }
+                #ph-pt-kek-upload button { cursor: pointer; }
+                #ph-pt-kek-upload button:disabled { opacity: .55; cursor: not-allowed; }
+                #ph-pt-kek-upload button:focus-visible,
+                #ph-pt-kek-upload a:focus-visible { outline: 2px solid var(--ph-ui-accent, #4f7fb2); outline-offset: 2px; }
+                #ph-pt-kek-upload [hidden] { display: none !important; }
 
-                #ph-kek-upload .ph-kek-top {
+                #ph-pt-kek-upload .ph-pt-kek-top {
                     display: flex; align-items: center; gap: 10px; min-width: 0;
                     padding: 11px 13px; border-bottom: 1px solid var(--ph-ui-border, rgba(0,0,0,.12));
                     background: color-mix(in srgb, var(--ph-ui-bg, #fff) 94%, var(--ph-ui-fg, #222));
                 }
-                #ph-kek-upload .ph-kek-brand-mark {
+                #ph-pt-kek-upload .ph-pt-kek-brand-mark {
                     flex: 0 0 32px; width: 32px; height: 32px; display: grid; place-items: center;
                     color: var(--ph-ui-accent-ink, #4f7fb2);
                     background: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 14%, transparent);
                     border-radius: 9px; font-size: 15px;
                 }
-                #ph-kek-upload .ph-kek-top-copy { min-width: 0; flex: 1 1 auto; }
-                #ph-kek-upload .ph-kek-title {
+                #ph-pt-kek-upload .ph-pt-kek-top-copy { min-width: 0; flex: 1 1 auto; }
+                #ph-pt-kek-upload .ph-pt-kek-title {
                     display: block; margin: 0; font-size: 13px; line-height: 1.25;
                     font-weight: 750; color: var(--ph-ui-fg, #202124);
                 }
-                #ph-kek-upload .ph-kek-subtitle {
+                #ph-pt-kek-upload .ph-pt-kek-subtitle {
                     display: block; margin-top: 3px; color: var(--ph-ui-muted, #6b7280);
                     font-size: 10.5px; line-height: 1.35;
                 }
-                #ph-kek-upload .ph-kek-section-body { padding: 12px 13px; }
-                #ph-kek-upload .ph-kek-upload-row {
+                #ph-pt-kek-upload .ph-pt-kek-section-body { padding: 12px 13px; }
+                #ph-pt-kek-upload .ph-pt-kek-upload-row {
                     position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
                     align-items: stretch; gap: 9px;
                 }
-                #ph-kek-upload .ph-kek-drop {
+                #ph-pt-kek-upload .ph-pt-kek-drop {
                     position: relative; width: 100%; min-width: 0; min-height: 66px;
                     margin: 0 !important; padding: 10px;
                     display: flex; align-items: center; gap: 10px; text-align: left;
@@ -10541,37 +10541,37 @@
                     border-radius: 9px; cursor: pointer; touch-action: manipulation;
                     transition: background 150ms ease, border-color 150ms ease;
                 }
-                #ph-kek-upload .ph-kek-drop:hover,
-                #ph-kek-upload .ph-kek-drop:focus-within,
-                #ph-kek-upload .ph-kek-drop.is-dragover {
+                #ph-pt-kek-upload .ph-pt-kek-drop:hover,
+                #ph-pt-kek-upload .ph-pt-kek-drop:focus-within,
+                #ph-pt-kek-upload .ph-pt-kek-drop.ph-pt-kek-dragover {
                     background: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 9%, var(--ph-ui-bg, #fff));
                     border-color: var(--ph-ui-accent-ink, #245d92);
                 }
-                #ph-kek-upload .ph-kek-drop:focus-within { outline: 2px solid var(--ph-ui-accent, #4f7fb2); outline-offset: 2px; }
-                #ph-kek-upload .ph-kek-drop.is-busy { opacity: .65; }
+                #ph-pt-kek-upload .ph-pt-kek-drop:focus-within { outline: 2px solid var(--ph-ui-accent, #4f7fb2); outline-offset: 2px; }
+                #ph-pt-kek-upload .ph-pt-kek-drop.ph-pt-kek-busy { opacity: .65; }
                 /* Valódi, közvetlenül megnyomható fájlválasztó a dropzóna felett.
                    Nincs showPicker()/programozott click(): Brave-ben is natív kattintás. */
-                #ph-kek-upload .ph-kek-file-input {
+                #ph-pt-kek-upload .ph-pt-kek-file-input {
                     position: absolute !important; inset: 0 !important; z-index: 2;
                     display: block !important; width: 100% !important; height: 100% !important;
                     padding: 0 !important; margin: 0 !important; border: 0 !important;
                     opacity: 0 !important; cursor: pointer; pointer-events: auto !important;
                 }
-                #ph-kek-upload .ph-kek-pick-icon {
+                #ph-pt-kek-upload .ph-pt-kek-pick-icon {
                     flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center;
                     border: 1px solid var(--ph-ui-border, #ddd); border-radius: 9px;
                     background: var(--ph-ui-bg, #fff); color: var(--ph-ui-accent-ink, #4f7fb2); font-size: 15px;
                 }
-                #ph-kek-upload .ph-kek-file-copy { display: block; min-width: 0; flex: 1 1 auto; }
-                #ph-kek-upload .ph-kek-file-label {
+                #ph-pt-kek-upload .ph-pt-kek-file-copy { display: block; min-width: 0; flex: 1 1 auto; }
+                #ph-pt-kek-upload .ph-pt-kek-file-label {
                     display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                     font-size: 12px; font-weight: 700; color: var(--ph-ui-fg, #202124);
                 }
-                #ph-kek-upload .ph-kek-file-hint {
+                #ph-pt-kek-upload .ph-pt-kek-file-hint {
                     display: block; margin-top: 3px; font-size: 10.5px;
                     color: var(--ph-ui-muted, #6b7280); line-height: 1.35;
                 }
-                #ph-kek-upload .ph-kek-primary {
+                #ph-pt-kek-upload .ph-pt-kek-primary {
                     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
                     min-height: 40px; min-width: 118px; padding: 9px 12px;
                     border: 1px solid var(--ph-ui-accent, #4f7fb2); border-radius: 8px;
@@ -10579,75 +10579,75 @@
                     font-size: 11.5px; font-weight: 700; line-height: 1.3;
                     transition: filter 140ms ease, transform 140ms ease;
                 }
-                #ph-kek-upload .ph-kek-primary:not(:disabled):hover { filter: brightness(1.08); }
-                #ph-kek-upload .ph-kek-primary:not(:disabled):active { transform: scale(.985); }
-                #ph-kek-upload .ph-kek-status {
+                #ph-pt-kek-upload .ph-pt-kek-primary:not(:disabled):hover { filter: brightness(1.08); }
+                #ph-pt-kek-upload .ph-pt-kek-primary:not(:disabled):active { transform: scale(.985); }
+                #ph-pt-kek-upload .ph-pt-kek-status {
                     margin-top: 9px; padding: 8px 10px; border-radius: 8px;
                     border: 1px solid var(--ph-ui-border, #ddd);
                     background: var(--ph-ui-soft, rgba(0,0,0,.045));
                     color: var(--ph-ui-muted, #6b7280); font-size: 11px;
                     line-height: 1.4; overflow-wrap: anywhere;
                 }
-                #ph-kek-upload .ph-kek-status:empty { display: none; }
-                #ph-kek-upload .ph-kek-status[data-tone="success"] {
+                #ph-pt-kek-upload .ph-pt-kek-status:empty { display: none; }
+                #ph-pt-kek-upload .ph-pt-kek-status[data-tone="success"] {
                     color: var(--ph-ui-success); background: color-mix(in srgb, var(--ph-ui-success) 9%, var(--ph-ui-bg, #fff));
                     border-color: color-mix(in srgb, var(--ph-ui-success) 27%, var(--ph-ui-border, #ddd));
                 }
-                #ph-kek-upload .ph-kek-status[data-tone="error"] {
+                #ph-pt-kek-upload .ph-pt-kek-status[data-tone="error"] {
                     color: var(--ph-ui-danger); background: color-mix(in srgb, var(--ph-ui-danger) 9%, var(--ph-ui-bg, #fff));
                     border-color: color-mix(in srgb, var(--ph-ui-danger) 28%, var(--ph-ui-border, #ddd));
                 }
-                #ph-kek-upload .ph-kek-gallery-section {
+                #ph-pt-kek-upload .ph-pt-kek-gallery-section {
                     border-top: 1px solid var(--ph-ui-border, #ddd);
                 }
-                #ph-kek-upload .ph-kek-gallery-head {
+                #ph-pt-kek-upload .ph-pt-kek-gallery-head {
                     display: flex; flex-wrap: wrap; align-items: center;
                     justify-content: space-between; gap: 8px; padding: 10px 13px;
                     border-bottom: 1px solid var(--ph-ui-border, #ddd);
                     background: color-mix(in srgb, var(--ph-ui-bg, #fff) 96%, var(--ph-ui-fg, #222));
                 }
-                #ph-kek-upload .ph-kek-gallery-heading { display: flex; align-items: center; gap: 7px; min-width: 0; }
-                #ph-kek-upload .ph-kek-gallery-heading strong {
+                #ph-pt-kek-upload .ph-pt-kek-gallery-heading { display: flex; align-items: center; gap: 7px; min-width: 0; }
+                #ph-pt-kek-upload .ph-pt-kek-gallery-heading strong {
                     font-size: 12px; color: var(--ph-ui-fg, #202124);
                 }
-                #ph-kek-upload .ph-kek-count {
+                #ph-pt-kek-upload .ph-pt-kek-count {
                     min-width: 24px; padding: 2px 6px; border-radius: 99px; text-align: center;
                     color: var(--ph-ui-accent-ink, #4f7fb2);
                     background: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 13%, transparent);
                     font-weight: 750; font-size: 10.5px;
                 }
-                #ph-kek-upload .ph-kek-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-                #ph-kek-upload .ph-kek-tabs {
+                #ph-pt-kek-upload .ph-pt-kek-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+                #ph-pt-kek-upload .ph-pt-kek-tabs {
                     display: flex; align-items: center; gap: 2px; padding: 3px;
                     border: 1px solid var(--ph-ui-border, #ddd);
                     border-radius: 8px; background: var(--ph-ui-soft, rgba(0,0,0,.045));
                 }
-                #ph-kek-upload .ph-kek-tab {
+                #ph-pt-kek-upload .ph-pt-kek-tab {
                     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
                     min-height: 29px; padding: 5px 9px; border: 0; border-radius: 6px;
                     background: transparent; color: var(--ph-ui-muted, #6b7280);
                     font-size: 11px; font-weight: 650; line-height: 1.2;
                 }
-                #ph-kek-upload .ph-kek-tab[aria-pressed="true"] {
+                #ph-pt-kek-upload .ph-pt-kek-tab[aria-pressed="true"] {
                     background: var(--ph-ui-accent, #4f7fb2);
                     color: var(--ph-ui-accent-fg, #fff);
                 }
-                #ph-kek-upload .ph-kek-sync-badge {
+                #ph-pt-kek-upload .ph-pt-kek-sync-badge {
                     display: inline-flex; align-items: center; gap: 5px;
                     padding: 5px 7px; border: 1px solid var(--ph-ui-border, #ddd);
                     border-radius: 7px; color: var(--ph-ui-fg, #202124);
                     background: var(--ph-ui-soft, rgba(0,0,0,.045));
                     font-size: 10.5px; font-weight: 650; white-space: nowrap;
                 }
-                #ph-kek-upload .ph-kek-sync-badge[data-mode="cloud"] {
+                #ph-pt-kek-upload .ph-pt-kek-sync-badge[data-mode="cloud"] {
                     color: var(--ph-ui-fg, #202124);
                     background: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 9%, var(--ph-ui-bg, #fff));
                     border-color: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 23%, var(--ph-ui-border, #ddd));
                 }
-                #ph-kek-upload .ph-kek-sync-badge[data-mode="cloud"] .fas {
+                #ph-pt-kek-upload .ph-pt-kek-sync-badge[data-mode="cloud"] .fas {
                     color: var(--ph-ui-accent-ink, #245d92);
                 }
-                #ph-kek-upload .ph-kek-toolbar-btn {
+                #ph-pt-kek-upload .ph-pt-kek-toolbar-btn {
                     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
                     min-height: 35px; padding: 6px 9px;
                     border: 1px solid var(--ph-ui-border, #ddd); border-radius: 8px;
@@ -10655,146 +10655,146 @@
                     background: var(--ph-ui-soft, rgba(0,0,0,.045));
                     font-size: 11px; font-weight: 650;
                 }
-                #ph-kek-upload .ph-kek-toolbar-btn:hover { color: var(--ph-ui-accent-ink, #4f7fb2); border-color: var(--ph-ui-accent, #4f7fb2); }
-                #ph-kek-upload .ph-kek-toolbar-btn.is-danger:hover {
+                #ph-pt-kek-upload .ph-pt-kek-toolbar-btn:hover { color: var(--ph-ui-accent-ink, #4f7fb2); border-color: var(--ph-ui-accent, #4f7fb2); }
+                #ph-pt-kek-upload .ph-pt-kek-toolbar-btn.ph-pt-kek-danger:hover {
                     color: var(--ph-ui-danger); border-color: var(--ph-ui-danger);
                 }
-                #ph-kek-upload .ph-kek-grid {
+                #ph-pt-kek-upload .ph-pt-kek-grid {
                     display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
                     align-content: start; gap: 9px; max-height: ${GALLERY_MAX_HEIGHT_PX}px;
                     padding: 12px; overflow-y: auto; overscroll-behavior-y: auto;
                     scrollbar-width: thin;
                 }
-                #ph-kek-upload .ph-kek-cell {
+                #ph-pt-kek-upload .ph-pt-kek-cell {
                     min-width: 0; overflow: hidden;
                     border: 1px solid var(--ph-ui-border, #ddd); border-radius: 9px;
                     background: var(--ph-ui-soft, rgba(0,0,0,.045));
                 }
-                #ph-kek-upload .ph-kek-thumb-link {
+                #ph-pt-kek-upload .ph-pt-kek-thumb-link {
                     display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
                     background: color-mix(in srgb, var(--ph-ui-muted, #777) 10%, var(--ph-ui-bg, #fff));
                 }
-                #ph-kek-upload .ph-kek-thumb-link img {
+                #ph-pt-kek-upload .ph-pt-kek-thumb-link img {
                     display: block; width: 100%; height: 100%; object-fit: cover;
                     transition: transform 170ms ease;
                 }
-                #ph-kek-upload .ph-kek-cell:hover .ph-kek-thumb-link img { transform: scale(1.035); }
-                #ph-kek-upload .ph-kek-card-name {
+                #ph-pt-kek-upload .ph-pt-kek-cell:hover .ph-pt-kek-thumb-link img { transform: scale(1.035); }
+                #ph-pt-kek-upload .ph-pt-kek-card-name {
                     display: block; padding: 5px 6px 4px;
                     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                     color: var(--ph-ui-muted, #6b7280); font-size: 10px;
                 }
-                #ph-kek-upload .ph-kek-actions {
+                #ph-pt-kek-upload .ph-pt-kek-actions {
                     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
                     gap: 3px; padding: 4px; border-top: 1px solid var(--ph-ui-border, #ddd);
                 }
-                #ph-kek-upload .ph-kek-action-btn {
+                #ph-pt-kek-upload .ph-pt-kek-action-btn {
                     display: inline-flex; align-items: center; justify-content: center;
                     width: 100%; min-width: 0; height: 32px; padding: 0;
                     border: 1px solid transparent; border-radius: 6px;
                     color: var(--ph-ui-muted, #6b7280);
                     background: var(--ph-ui-bg, #fff); font-size: 12px;
                 }
-                #ph-kek-upload .ph-kek-action-btn:hover,
-                #ph-kek-upload .ph-kek-action-btn:focus-visible {
+                #ph-pt-kek-upload .ph-pt-kek-action-btn:hover,
+                #ph-pt-kek-upload .ph-pt-kek-action-btn:focus-visible {
                     color: var(--ph-ui-accent-ink, #4f7fb2);
                     border-color: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 33%, transparent);
                     background: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 12%, var(--ph-ui-bg, #fff));
                 }
-                #ph-kek-upload .ph-kek-action-btn.is-danger:hover,
-                #ph-kek-upload .ph-kek-action-btn.is-danger:focus-visible {
+                #ph-pt-kek-upload .ph-pt-kek-action-btn.ph-pt-kek-danger:hover,
+                #ph-pt-kek-upload .ph-pt-kek-action-btn.ph-pt-kek-danger:focus-visible {
                     color: var(--ph-ui-danger); border-color: color-mix(in srgb, var(--ph-ui-danger) 40%, transparent);
                     background: color-mix(in srgb, var(--ph-ui-danger) 10%, var(--ph-ui-bg, #fff));
                 }
-                #ph-kek-upload .ph-kek-list {
+                #ph-pt-kek-upload .ph-pt-kek-list {
                     display: grid; gap: 6px; align-content: start;
                     max-height: ${GALLERY_MAX_HEIGHT_PX}px; overflow-y: auto;
                     padding: 10px 12px; overscroll-behavior-y: auto; scrollbar-width: thin;
                 }
-                #ph-kek-upload .ph-kek-list-row {
+                #ph-pt-kek-upload .ph-pt-kek-list-row {
                     display: grid; grid-template-columns: 54px minmax(0, 1fr) auto;
                     align-items: center; gap: 9px; padding: 7px;
                     border: 1px solid var(--ph-ui-border, #ddd); border-radius: 9px;
                     background: var(--ph-ui-soft, rgba(0,0,0,.045)); min-width: 0;
                 }
-                #ph-kek-upload .ph-kek-list-thumb { display: block; width: 54px; height: 54px; border-radius: 6px; overflow: hidden; }
-                #ph-kek-upload .ph-kek-list-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
-                #ph-kek-upload .ph-kek-list-meta { min-width: 0; }
-                #ph-kek-upload .ph-kek-list-name {
+                #ph-pt-kek-upload .ph-pt-kek-list-thumb { display: block; width: 54px; height: 54px; border-radius: 6px; overflow: hidden; }
+                #ph-pt-kek-upload .ph-pt-kek-list-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; }
+                #ph-pt-kek-upload .ph-pt-kek-list-meta { min-width: 0; }
+                #ph-pt-kek-upload .ph-pt-kek-list-name {
                     display: block; font-size: 11.5px; font-weight: 700;
                     color: var(--ph-ui-fg, #202124);
                     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                 }
-                #ph-kek-upload .ph-kek-list-url,
-                #ph-kek-upload .ph-kek-list-extra {
+                #ph-pt-kek-upload .ph-pt-kek-list-url,
+                #ph-pt-kek-upload .ph-pt-kek-list-extra {
                     display: block; margin-top: 3px; font-size: 10.5px;
                     color: var(--ph-ui-muted, #6b7280);
                     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                 }
-                #ph-kek-upload .ph-kek-list-actions { display: flex; align-items: center; gap: 4px; }
-                #ph-kek-upload .ph-kek-list-actions .ph-kek-action-btn { width: 34px; height: 34px; }
-                #ph-kek-upload .ph-kek-empty {
+                #ph-pt-kek-upload .ph-pt-kek-list-actions { display: flex; align-items: center; gap: 4px; }
+                #ph-pt-kek-upload .ph-pt-kek-list-actions .ph-pt-kek-action-btn { width: 34px; height: 34px; }
+                #ph-pt-kek-upload .ph-pt-kek-empty {
                     margin: 12px; padding: 20px 10px; text-align: center;
                     border: 1px dashed var(--ph-ui-border, #ddd); border-radius: 9px;
                     color: var(--ph-ui-muted, #6b7280);
                     background: var(--ph-ui-soft, rgba(0,0,0,.045));
                     font-size: 11px; line-height: 1.55;
                 }
-                #ph-kek-upload .ph-kek-empty .fas {
+                #ph-pt-kek-upload .ph-pt-kek-empty .fas {
                     display: block; margin-bottom: 8px; font-size: 20px;
                     color: var(--ph-ui-accent-ink, #245d92);
                 }
-                #ph-kek-upload .ph-kek-empty strong { display: block; color: var(--ph-ui-fg, #202124); font-size: 12px; }
-                #ph-kek-upload .ph-kek-key-guide {
+                #ph-pt-kek-upload .ph-pt-kek-empty strong { display: block; color: var(--ph-ui-fg, #202124); font-size: 12px; }
+                #ph-pt-kek-upload .ph-pt-kek-key-guide {
                     padding: 13px; color: var(--ph-ui-fg, #202124);
                     font-size: 11.5px; line-height: 1.65;
                 }
-                #ph-kek-upload .ph-kek-key-guide p { margin: 0 0 9px; }
-                #ph-kek-upload .ph-kek-key-guide ol { margin: 0; padding-left: 20px; }
-                #ph-kek-upload .ph-kek-key-guide a { color: var(--ph-ui-accent-ink, #4f7fb2); }
-                #ph-kek-upload .ph-kek-key-guide .ph-kek-guide-tip {
+                #ph-pt-kek-upload .ph-pt-kek-key-guide p { margin: 0 0 9px; }
+                #ph-pt-kek-upload .ph-pt-kek-key-guide ol { margin: 0; padding-left: 20px; }
+                #ph-pt-kek-upload .ph-pt-kek-key-guide a { color: var(--ph-ui-accent-ink, #4f7fb2); }
+                #ph-pt-kek-upload .ph-pt-kek-key-guide .ph-pt-kek-guide-tip {
                     display: block; margin-top: 10px; color: var(--ph-ui-muted, #6b7280);
                 }
                 @media (max-width: 640px) {
-                    #ph-kek-upload .ph-kek-grid {
+                    #ph-pt-kek-upload .ph-pt-kek-grid {
                         grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 9px;
                     }
-                    #ph-kek-upload .ph-kek-gallery-head { padding: 9px; }
-                    #ph-kek-upload .ph-kek-section-body { padding: 10px; }
-                    #ph-kek-upload .ph-kek-list { padding: 8px; }
+                    #ph-pt-kek-upload .ph-pt-kek-gallery-head { padding: 9px; }
+                    #ph-pt-kek-upload .ph-pt-kek-section-body { padding: 10px; }
+                    #ph-pt-kek-upload .ph-pt-kek-list { padding: 8px; }
                 }
                 @media (max-width: 520px) {
-                    #ph-kek-upload .ph-kek-upload-row { grid-template-columns: minmax(0, 1fr); }
-                    #ph-kek-upload .ph-kek-primary { width: 100%; min-height: 39px; }
-                    #ph-kek-upload .ph-kek-tools { width: 100%; justify-content: space-between; }
-                    #ph-kek-upload .ph-kek-tab { min-width: 37px; padding-inline: 7px; }
-                    #ph-kek-upload .ph-kek-tab-label,
-                    #ph-kek-upload .ph-kek-toolbar-label { display: none; }
-                    #ph-kek-upload .ph-kek-toolbar-btn { width: 36px; min-width: 36px; min-height: 35px; padding: 0; }
-                    #ph-kek-upload .ph-kek-sync-badge { margin-left: auto; }
-                    #ph-kek-upload .ph-kek-list-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px; padding: 6px; }
-                    #ph-kek-upload .ph-kek-list-thumb { width: 44px; height: 44px; }
-                    #ph-kek-upload .ph-kek-list-actions { gap: 2px; }
-                    #ph-kek-upload .ph-kek-list-actions .ph-kek-action-btn { width: 29px; height: 34px; }
+                    #ph-pt-kek-upload .ph-pt-kek-upload-row { grid-template-columns: minmax(0, 1fr); }
+                    #ph-pt-kek-upload .ph-pt-kek-primary { width: 100%; min-height: 39px; }
+                    #ph-pt-kek-upload .ph-pt-kek-tools { width: 100%; justify-content: space-between; }
+                    #ph-pt-kek-upload .ph-pt-kek-tab { min-width: 37px; padding-inline: 7px; }
+                    #ph-pt-kek-upload .ph-pt-kek-tab-label,
+                    #ph-pt-kek-upload .ph-pt-kek-toolbar-label { display: none; }
+                    #ph-pt-kek-upload .ph-pt-kek-toolbar-btn { width: 36px; min-width: 36px; min-height: 35px; padding: 0; }
+                    #ph-pt-kek-upload .ph-pt-kek-sync-badge { margin-left: auto; }
+                    #ph-pt-kek-upload .ph-pt-kek-list-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px; padding: 6px; }
+                    #ph-pt-kek-upload .ph-pt-kek-list-thumb { width: 44px; height: 44px; }
+                    #ph-pt-kek-upload .ph-pt-kek-list-actions { gap: 2px; }
+                    #ph-pt-kek-upload .ph-pt-kek-list-actions .ph-pt-kek-action-btn { width: 29px; height: 34px; }
                 }
                 @media (max-width: 360px) {
-                    #ph-kek-upload .ph-kek-grid { gap: 5px; padding: 6px; }
-                    #ph-kek-upload .ph-kek-actions { padding: 3px; gap: 2px; }
-                    #ph-kek-upload .ph-kek-action-btn { height: 31px; }
-                    #ph-kek-upload .ph-kek-top { padding: 9px; }
-                    #ph-kek-upload .ph-kek-subtitle { font-size: 10px; }
-                    #ph-kek-upload .ph-kek-list-extra { display: none; }
+                    #ph-pt-kek-upload .ph-pt-kek-grid { gap: 5px; padding: 6px; }
+                    #ph-pt-kek-upload .ph-pt-kek-actions { padding: 3px; gap: 2px; }
+                    #ph-pt-kek-upload .ph-pt-kek-action-btn { height: 31px; }
+                    #ph-pt-kek-upload .ph-pt-kek-top { padding: 9px; }
+                    #ph-pt-kek-upload .ph-pt-kek-subtitle { font-size: 10px; }
+                    #ph-pt-kek-upload .ph-pt-kek-list-extra { display: none; }
                 }
                 @media (prefers-reduced-motion: reduce) {
-                    #ph-kek-upload .ph-kek-thumb-link img,
-                    #ph-kek-upload .ph-kek-primary,
-                    #ph-kek-upload .ph-kek-drop { transition: none; }
+                    #ph-pt-kek-upload .ph-pt-kek-thumb-link img,
+                    #ph-pt-kek-upload .ph-pt-kek-primary,
+                    #ph-pt-kek-upload .ph-pt-kek-drop { transition: none; }
                 }
             `);
         }
 
         function updateSyncBadge(wrapper = document) {
-            const el = wrapper.querySelector("#ph-kek-sync-badge");
+            const el = wrapper.querySelector("#ph-pt-kek-sync-badge");
             if (!el) return;
             el.dataset.mode = ENABLE_GIST_SYNC ? "cloud" : "local";
             el.innerHTML = ENABLE_GIST_SYNC
@@ -10806,10 +10806,10 @@
         function setActiveTab(wrapper, tab) {
             const isGrid = tab !== "list";
             wrapper.dataset.activeTab = isGrid ? "grid" : "list";
-            wrapper.querySelector("#ph-kek-tab-grid")?.setAttribute("aria-pressed", String(isGrid));
-            wrapper.querySelector("#ph-kek-tab-list")?.setAttribute("aria-pressed", String(!isGrid));
-            const viewGrid = wrapper.querySelector("#ph-kek-view-grid");
-            const viewList = wrapper.querySelector("#ph-kek-view-list");
+            wrapper.querySelector("#ph-pt-kek-tab-grid")?.setAttribute("aria-pressed", String(isGrid));
+            wrapper.querySelector("#ph-pt-kek-tab-list")?.setAttribute("aria-pressed", String(!isGrid));
+            const viewGrid = wrapper.querySelector("#ph-pt-kek-view-grid");
+            const viewList = wrapper.querySelector("#ph-pt-kek-view-list");
             if (viewGrid) viewGrid.hidden = !isGrid;
             if (viewList) viewList.hidden = isGrid;
         }
@@ -10852,7 +10852,7 @@
         function makeKekAction(item, action, icon, label) {
             const button = document.createElement("button");
             button.type = "button";
-            button.className = `ph-kek-action-btn${action === "delete" ? " is-danger" : ""}`;
+            button.className = `ph-pt-kek-action-btn${action === "delete" ? " ph-pt-kek-danger" : ""}`;
             button.dataset.action = action;
             button.dataset.url = item.url;
             button.title = label;
@@ -10866,11 +10866,11 @@
             if (!wrapper) return;
 
             const items = loadGallery();
-            const gridEl = wrapper.querySelector("#ph-kek-grid");
-            const listEl = wrapper.querySelector("#ph-kek-list");
-            const emptyGrid = wrapper.querySelector("#ph-kek-empty-grid");
-            const emptyList = wrapper.querySelector("#ph-kek-empty-list");
-            const count = wrapper.querySelector("#ph-kek-count");
+            const gridEl = wrapper.querySelector("#ph-pt-kek-grid");
+            const listEl = wrapper.querySelector("#ph-pt-kek-list");
+            const emptyGrid = wrapper.querySelector("#ph-pt-kek-empty-grid");
+            const emptyList = wrapper.querySelector("#ph-pt-kek-empty-list");
+            const count = wrapper.querySelector("#ph-pt-kek-count");
             if (!gridEl || !listEl) return;
 
             gridEl.replaceChildren();
@@ -10888,9 +10888,9 @@
                 const name = item.originalName || item.filename || item.url.split("/").pop() || "Kép";
 
                 const cell = document.createElement("article");
-                cell.className = "ph-kek-cell";
+                cell.className = "ph-pt-kek-cell";
                 const link = document.createElement("a");
-                link.className = "ph-kek-thumb-link";
+                link.className = "ph-pt-kek-thumb-link";
                 link.href = item.url;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
@@ -10904,12 +10904,12 @@
                 link.appendChild(img);
 
                 const caption = document.createElement("span");
-                caption.className = "ph-kek-card-name";
+                caption.className = "ph-pt-kek-card-name";
                 caption.textContent = name;
                 caption.title = name;
 
                 const actions = document.createElement("div");
-                actions.className = "ph-kek-actions";
+                actions.className = "ph-pt-kek-actions";
                 actions.append(
                     makeKekAction(item, "insert-image", "fa-image", "Kép beszúrása"),
                     makeKekAction(item, "insert-link", "fa-link", "Képlink beszúrása"),
@@ -10919,9 +10919,9 @@
                 gridFragment.appendChild(cell);
 
                 const row = document.createElement("article");
-                row.className = "ph-kek-list-row";
+                row.className = "ph-pt-kek-list-row";
                 const thumbLink = document.createElement("a");
-                thumbLink.className = "ph-kek-list-thumb";
+                thumbLink.className = "ph-pt-kek-list-thumb";
                 thumbLink.href = item.url;
                 thumbLink.target = "_blank";
                 thumbLink.rel = "noopener noreferrer";
@@ -10934,13 +10934,13 @@
                 thumbLink.appendChild(thumb);
 
                 const meta = document.createElement("div");
-                meta.className = "ph-kek-list-meta";
+                meta.className = "ph-pt-kek-list-meta";
                 const rowName = document.createElement("span");
-                rowName.className = "ph-kek-list-name";
+                rowName.className = "ph-pt-kek-list-name";
                 rowName.textContent = name;
                 rowName.title = name;
                 const rowUrl = document.createElement("span");
-                rowUrl.className = "ph-kek-list-url";
+                rowUrl.className = "ph-pt-kek-list-url";
                 rowUrl.textContent = item.url;
                 rowUrl.title = item.url;
                 meta.append(rowName, rowUrl);
@@ -10950,13 +10950,13 @@
                 if (Number.isFinite(createdDate)) details.push(new Date(createdDate).toLocaleDateString("hu-HU"));
                 if (details.filter(Boolean).length) {
                     const extra = document.createElement("span");
-                    extra.className = "ph-kek-list-extra";
+                    extra.className = "ph-pt-kek-list-extra";
                     extra.textContent = details.filter(Boolean).join(" · ");
                     meta.appendChild(extra);
                 }
 
                 const rowActions = document.createElement("div");
-                rowActions.className = "ph-kek-list-actions";
+                rowActions.className = "ph-pt-kek-list-actions";
                 rowActions.append(
                     makeKekAction(item, "insert-image", "fa-image", "Kép beszúrása"),
                     makeKekAction(item, "insert-link", "fa-link", "Képlink beszúrása"),
@@ -10979,36 +10979,36 @@
         function refreshKekFileSelection(wrapper) {
             if (!wrapper) return;
             const file = getKekSelectedFile(wrapper);
-            const label = wrapper.querySelector("#ph-kek-file-label");
-            const hint = wrapper.querySelector("#ph-kek-file-hint");
-            const button = wrapper.querySelector("#ph-kek-upload-btn");
-            const drop = wrapper.querySelector(".ph-kek-drop");
+            const label = wrapper.querySelector("#ph-pt-kek-file-label");
+            const hint = wrapper.querySelector("#ph-pt-kek-file-hint");
+            const button = wrapper.querySelector("#ph-pt-kek-upload-btn");
+            const drop = wrapper.querySelector(".ph-pt-kek-drop");
             const busy = wrapper.dataset.uploading === "true";
             if (label) { label.textContent = file ? file.name : "Kép kiválasztása"; label.title = file?.name || ""; }
             if (hint) hint.textContent = file
                 ? [formatKekFileSize(file.size), "Kattints a cseréhez"].filter(Boolean).join(" · ")
                 : "Kattints ide vagy húzz ide egy képet · max. 5 MB";
             if (button) button.disabled = busy || !file;
-            if (drop) { drop.classList.toggle("is-busy", busy); drop.dataset.hasFile = file ? "true" : "false"; }
+            if (drop) { drop.classList.toggle("ph-pt-kek-busy", busy); drop.dataset.hasFile = file ? "true" : "false"; }
         }
 
         function setKekUploading(wrapper, busy) {
             if (!wrapper) return;
             wrapper.dataset.uploading = busy ? "true" : "false";
-            const input = wrapper.querySelector("#ph-kek-file");
+            const input = wrapper.querySelector("#ph-pt-kek-file");
             if (input) input.disabled = busy;
-            const buttonText = wrapper.querySelector("#ph-kek-upload-btn .ph-kek-upload-button-label");
-            const buttonIcon = wrapper.querySelector("#ph-kek-upload-btn .fas");
+            const buttonText = wrapper.querySelector("#ph-pt-kek-upload-btn .ph-pt-kek-upload-button-label");
+            const buttonIcon = wrapper.querySelector("#ph-pt-kek-upload-btn .fas");
             if (buttonText) buttonText.textContent = busy ? "Feltöltés…" : "Feltöltés";
             if (buttonIcon) buttonIcon.className = busy ? "fas fa-spinner fa-spin" : "fas fa-cloud-upload-alt";
             refreshKekFileSelection(wrapper);
         }
 
         function bindKekPickerGlobalEvents() {
-            const isKekFileInput = target => !!target?.matches?.("#ph-kek-upload #ph-kek-file");
+            const isKekFileInput = target => !!target?.matches?.("#ph-pt-kek-upload #ph-pt-kek-file");
 
             window.addEventListener("click", e => {
-                const drop = e.target?.closest?.("#ph-kek-upload .ph-kek-drop");
+                const drop = e.target?.closest?.("#ph-pt-kek-upload .ph-pt-kek-drop");
                 if (!drop) return;
                 // A label/input natív kattintás marad: nincs preventDefault,
                 // input.click vagy showPicker, tehát nincs elvesző aktiváció.
@@ -11019,7 +11019,7 @@
                 if (!isKekFileInput(e.target)) return;
                 e.stopPropagation();
                 const input = e.target;
-                const wrapper = input.closest("#ph-kek-upload");
+                const wrapper = input.closest("#ph-pt-kek-upload");
                 if (!wrapper || wrapper.dataset.uploading === "true") return;
                 const file = input.files?.[0];
                 if (!file) return; // Még nincs fájl, vagy a választást megszakították.
@@ -11034,26 +11034,26 @@
             }
 
             const handleDrag = e => {
-                const drop = e.target?.closest?.("#ph-kek-upload .ph-kek-drop");
+                const drop = e.target?.closest?.("#ph-pt-kek-upload .ph-pt-kek-drop");
                 if (!drop) return;
                 e.preventDefault();
                 e.stopPropagation();
-                const wrapper = drop.closest("#ph-kek-upload");
+                const wrapper = drop.closest("#ph-pt-kek-upload");
                 if (!wrapper) return;
                 const busy = wrapper.dataset.uploading === "true";
                 if (e.type === "dragleave") {
-                    if (!drop.contains(e.relatedTarget)) drop.classList.remove("is-dragover");
+                    if (!drop.contains(e.relatedTarget)) drop.classList.remove("ph-pt-kek-dragover");
                     return;
                 }
                 if (e.type === "dragenter" || e.type === "dragover") {
                     if (!busy) {
-                        drop.classList.add("is-dragover");
+                        drop.classList.add("ph-pt-kek-dragover");
                         if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
                     }
                     return;
                 }
                 if (e.type !== "drop") return;
-                drop.classList.remove("is-dragover");
+                drop.classList.remove("ph-pt-kek-dragover");
                 if (busy) return;
 
                 const file = Array.from(e.dataTransfer?.files || []).find(f =>
@@ -11064,7 +11064,7 @@
                     return;
                 }
                 selectedKekFiles.set(wrapper, file);
-                const input = wrapper.querySelector("#ph-kek-file");
+                const input = wrapper.querySelector("#ph-pt-kek-file");
                 if (input) input.value = "";
                 refreshKekFileSelection(wrapper);
                 setStatus(wrapper, "");
@@ -11084,25 +11084,25 @@
 
         function ensureUi(target) {
             if (!target) return null;
-            if (target.querySelector("#ph-kek-upload")) return target.querySelector("#ph-kek-upload");
+            if (target.querySelector("#ph-pt-kek-upload")) return target.querySelector("#ph-pt-kek-upload");
 
             injectCssOnce();
             const wrapper = document.createElement("section");
-            wrapper.id = "ph-kek-upload";
+            wrapper.id = "ph-pt-kek-upload";
             wrapper.dataset.activeTab = "grid";
             wrapper.innerHTML = `
-                <header class="ph-kek-top">
-                    <span class="ph-kek-brand-mark" aria-hidden="true"><span class="fas fa-images"></span></span>
-                    <div class="ph-kek-top-copy">
-                        <strong class="ph-kek-title">kek.sh képfeltöltő</strong>
-                        <span class="ph-kek-subtitle">PH Power Tools · Képek feltöltése és beszúrása</span>
+                <header class="ph-pt-kek-top">
+                    <span class="ph-pt-kek-brand-mark" aria-hidden="true"><span class="fas fa-images"></span></span>
+                    <div class="ph-pt-kek-top-copy">
+                        <strong class="ph-pt-kek-title">kek.sh képfeltöltő</strong>
+                        <span class="ph-pt-kek-subtitle">PH Power Tools · Képek feltöltése és beszúrása</span>
                     </div>
                 </header>
             `;
 
             if (!hasKekKey()) {
                 wrapper.insertAdjacentHTML("beforeend", `
-                    <div class="ph-kek-key-guide">
+                    <div class="ph-pt-kek-key-guide">
                         <p><strong>A képfeltöltéshez kek.sh API-kulcs szükséges.</strong></p>
                         <ol>
                             <li>Jelentkezz be a <a href="https://kek.sh/" target="_blank" rel="noopener noreferrer">kek.sh</a> oldalra.</li>
@@ -11111,7 +11111,7 @@
                         </ol>
                         
                         </ol>
-                        <span class="ph-kek-guide-tip">
+                        <span class="ph-pt-kek-guide-tip">
                             Ingyenes csomag:
                             <b>5 GB</b> tárhely ·
                             <b>1000</b> kép ·
@@ -11123,7 +11123,7 @@
                             </a>
                         </span>
                         
-                        <span class="ph-kek-guide-tip">
+                        <span class="ph-pt-kek-guide-tip">
                             A kulcs mentése után az oldal újratöltődik,
                             és megjelenik a feltöltő.
                         </span>
@@ -11134,67 +11134,67 @@
             }
 
             wrapper.insertAdjacentHTML("beforeend", `
-                <div class="ph-kek-section-body">
-                    <div class="ph-kek-upload-row" id="ph-kek-upload-row">
-                        <label class="ph-kek-drop" title="Válassz egy képfájlt, vagy húzd ide">
-                            <input id="ph-kek-file" class="ph-kek-file-input" type="file" accept="image/*"
+                <div class="ph-pt-kek-section-body">
+                    <div class="ph-pt-kek-upload-row" id="ph-pt-kek-upload-row">
+                        <label class="ph-pt-kek-drop" title="Válassz egy képfájlt, vagy húzd ide">
+                            <input id="ph-pt-kek-file" class="ph-pt-kek-file-input" type="file" accept="image/*"
                                    aria-label="Képfájl kiválasztása">
-                            <span class="ph-kek-pick-icon" aria-hidden="true"><span class="fas fa-plus"></span></span>
-                            <span class="ph-kek-file-copy">
-                                <span id="ph-kek-file-label" class="ph-kek-file-label">Kép kiválasztása</span>
-                                <span id="ph-kek-file-hint" class="ph-kek-file-hint">Kattints ide vagy húzz ide egy képet</span>
+                            <span class="ph-pt-kek-pick-icon" aria-hidden="true"><span class="fas fa-plus"></span></span>
+                            <span class="ph-pt-kek-file-copy">
+                                <span id="ph-pt-kek-file-label" class="ph-pt-kek-file-label">Kép kiválasztása</span>
+                                <span id="ph-pt-kek-file-hint" class="ph-pt-kek-file-hint">Kattints ide vagy húzz ide egy képet</span>
                             </span>
                         </label>
-                        <button id="ph-kek-upload-btn" type="button" class="ph-kek-primary" disabled>
+                        <button id="ph-pt-kek-upload-btn" type="button" class="ph-pt-kek-primary" disabled>
                             <span class="fas fa-cloud-upload-alt" aria-hidden="true"></span>
-                            <span class="ph-kek-upload-button-label">Feltöltés</span>
+                            <span class="ph-pt-kek-upload-button-label">Feltöltés</span>
                         </button>
                     </div>
-                    <div id="ph-kek-status" class="ph-kek-status" role="status" aria-live="polite"></div>
+                    <div id="ph-pt-kek-status" class="ph-pt-kek-status" role="status" aria-live="polite"></div>
                 </div>
-                <section class="ph-kek-gallery-section" aria-label="Feltöltött képek">
-                    <header id="ph-kek-gallery-head" class="ph-kek-gallery-head">
-                        <div class="ph-kek-gallery-heading">
+                <section class="ph-pt-kek-gallery-section" aria-label="Feltöltött képek">
+                    <header id="ph-pt-kek-gallery-head" class="ph-pt-kek-gallery-head">
+                        <div class="ph-pt-kek-gallery-heading">
                             <span class="fas fa-images" aria-hidden="true"></span>
                             <strong>Képeim</strong>
-                            <span id="ph-kek-count" class="ph-kek-count" aria-label="Képek száma">0</span>
+                            <span id="ph-pt-kek-count" class="ph-pt-kek-count" aria-label="Képek száma">0</span>
                         </div>
-                        <div class="ph-kek-tools">
-                            <div class="ph-kek-tabs" role="group" aria-label="Galéria nézet">
-                                <button type="button" id="ph-kek-tab-grid" class="ph-kek-tab" aria-pressed="true" title="Rácsnézet">
-                                    <span class="fas fa-th-large" aria-hidden="true"></span><span class="ph-kek-tab-label">Rács</span>
+                        <div class="ph-pt-kek-tools">
+                            <div class="ph-pt-kek-tabs" role="group" aria-label="Galéria nézet">
+                                <button type="button" id="ph-pt-kek-tab-grid" class="ph-pt-kek-tab" aria-pressed="true" title="Rácsnézet">
+                                    <span class="fas fa-th-large" aria-hidden="true"></span><span class="ph-pt-kek-tab-label">Rács</span>
                                 </button>
-                                <button type="button" id="ph-kek-tab-list" class="ph-kek-tab" aria-pressed="false" title="Listanézet">
-                                    <span class="fas fa-list" aria-hidden="true"></span><span class="ph-kek-tab-label">Lista</span>
+                                <button type="button" id="ph-pt-kek-tab-list" class="ph-pt-kek-tab" aria-pressed="false" title="Listanézet">
+                                    <span class="fas fa-list" aria-hidden="true"></span><span class="ph-pt-kek-tab-label">Lista</span>
                                 </button>
                             </div>
-                            <span id="ph-kek-sync-badge" class="ph-kek-sync-badge"></span>
+                            <span id="ph-pt-kek-sync-badge" class="ph-pt-kek-sync-badge"></span>
                             ${ENABLE_GIST_SYNC ? `
-                                <button type="button" id="ph-kek-sync-now" class="ph-kek-toolbar-btn" title="Galéria szinkronizálása" aria-label="Galéria szinkronizálása">
-                                    <span class="fas fa-sync-alt" aria-hidden="true"></span><span class="ph-kek-toolbar-label">Szinkron</span>
+                                <button type="button" id="ph-pt-kek-sync-now" class="ph-pt-kek-toolbar-btn" title="Galéria szinkronizálása" aria-label="Galéria szinkronizálása">
+                                    <span class="fas fa-sync-alt" aria-hidden="true"></span><span class="ph-pt-kek-toolbar-label">Szinkron</span>
                                 </button>
                             ` : ``}
-                            <button type="button" id="ph-kek-clear" class="ph-kek-toolbar-btn is-danger"
+                            <button type="button" id="ph-pt-kek-clear" class="ph-pt-kek-toolbar-btn ph-pt-kek-danger"
                                     title="Összes kép törlése a szerverről és a galériából" aria-label="Összes kép törlése">
-                                <span class="fas fa-trash" aria-hidden="true"></span><span class="ph-kek-toolbar-label">Mind törlése</span>
+                                <span class="fas fa-trash" aria-hidden="true"></span><span class="ph-pt-kek-toolbar-label">Mind törlése</span>
                             </button>
                         </div>
                     </header>
-                    <div id="ph-kek-view-grid">
-                        <div id="ph-kek-empty-grid" class="ph-kek-empty" hidden>
+                    <div id="ph-pt-kek-view-grid">
+                        <div id="ph-pt-kek-empty-grid" class="ph-pt-kek-empty" hidden>
                             <span class="fas fa-images" aria-hidden="true"></span>
                             <strong>Még nincs feltöltött kép</strong>
                             Feltöltés után itt jelennek meg a képeid.
                         </div>
-                        <div id="ph-kek-grid" class="ph-kek-grid" aria-label="Képek rácsnézetben"></div>
+                        <div id="ph-pt-kek-grid" class="ph-pt-kek-grid" aria-label="Képek rácsnézetben"></div>
                     </div>
-                    <div id="ph-kek-view-list" hidden>
-                        <div id="ph-kek-empty-list" class="ph-kek-empty" hidden>
+                    <div id="ph-pt-kek-view-list" hidden>
+                        <div id="ph-pt-kek-empty-list" class="ph-pt-kek-empty" hidden>
                             <span class="fas fa-images" aria-hidden="true"></span>
                             <strong>Még nincs feltöltött kép</strong>
                             Feltöltés után itt jelennek meg a képeid.
                         </div>
-                        <div id="ph-kek-list" class="ph-kek-list" aria-label="Képek listanézetben"></div>
+                        <div id="ph-pt-kek-list" class="ph-pt-kek-list" aria-label="Képek listanézetben"></div>
                     </div>
                 </section>
             `);
@@ -11209,8 +11209,8 @@
 
         function setStatus(wrapperOrDoc, message, tone = "info") {
             const status = (wrapperOrDoc instanceof HTMLElement)
-                ? wrapperOrDoc.querySelector("#ph-kek-status")
-                : document.getElementById("ph-kek-status");
+                ? wrapperOrDoc.querySelector("#ph-pt-kek-status")
+                : document.getElementById("ph-pt-kek-status");
             if (!status) return;
             status.textContent = message || "";
             if (message) status.dataset.tone = tone;
@@ -11218,7 +11218,7 @@
         }
 
         function getWrapperFromEvent(e) {
-            return e.target?.closest?.("#ph-kek-upload") || document.getElementById("ph-kek-upload");
+            return e.target?.closest?.("#ph-pt-kek-upload") || document.getElementById("ph-pt-kek-upload");
         }
 
         /* ================= UPLOAD ================= */
@@ -11227,7 +11227,7 @@
             applyGalleryResetIfNeeded();
             const wrapper = getWrapperFromEvent(e);
             if (!wrapper || wrapper.dataset.uploading === "true") return;
-            const fileInput = wrapper.querySelector("#ph-kek-file");
+            const fileInput = wrapper.querySelector("#ph-pt-kek-file");
             const file = getKekSelectedFile(wrapper);
             if (!file) {
                 setStatus(wrapper, "Előbb válassz ki egy képet.", "error");
@@ -11334,12 +11334,12 @@
             const wrapper = getWrapperFromEvent(e);
             if (!wrapper || !wrapper.contains(e.target)) return;
 
-            const uploadBtn = e.target.closest("#ph-kek-upload-btn");
-            const clearBtn = e.target.closest("#ph-kek-clear");
-            const tabGrid = e.target.closest("#ph-kek-tab-grid");
-            const tabList = e.target.closest("#ph-kek-tab-list");
-            const syncNowBtn = e.target.closest("#ph-kek-sync-now");
-            const actionBtn = e.target.closest("#ph-kek-upload button[data-action]");
+            const uploadBtn = e.target.closest("#ph-pt-kek-upload-btn");
+            const clearBtn = e.target.closest("#ph-pt-kek-clear");
+            const tabGrid = e.target.closest("#ph-pt-kek-tab-grid");
+            const tabList = e.target.closest("#ph-pt-kek-tab-list");
+            const syncNowBtn = e.target.closest("#ph-pt-kek-sync-now");
+            const actionBtn = e.target.closest("#ph-pt-kek-upload button[data-action]");
 
             if (uploadBtn) {
                 e.preventDefault();
@@ -11486,7 +11486,7 @@
         function tryMountUi() {
             const target = document.querySelector(".msg-upload-collapse .rtif-upload");
             if (!target) return;
-            if (target.querySelector("#ph-kek-upload")) return;
+            if (target.querySelector("#ph-pt-kek-upload")) return;
 
             ensureUi(target);
             updateSyncBadge();
@@ -11742,7 +11742,7 @@
         const rightSidebar = document.querySelector('#right.slotSingleColumn');
         const sidebars = [leftSidebar, rightSidebar].filter(Boolean);
 
-        injectStyleOnce('ph-sticky-sidebar-style', `
+        injectStyleOnce('ph-pt-sticky-sidebar-style', `
             /* A bal es jobb sav megorzi a sajat oszlopat es kulon scrollbarjat. */
             #right.slotSingleColumn::-webkit-scrollbar { width: 8px; }
             #right.slotSingleColumn::-webkit-scrollbar-thumb {
@@ -11879,28 +11879,28 @@
 
     // A kiemeles onallo; a sticky savok nelkul is mukodik.
     function highlightCurrentTopic() {
-        injectStyleOnce('ph-current-topic-highlight-style', `
-            .active-topic-sidebar,
-            .active-topic-header {
+        injectStyleOnce('ph-pt-current-topic-highlight-style', `
+            .ph-pt-current-topic-sidebar,
+            .ph-pt-current-topic-header {
                 background-color: #e9e0c9 !important;
                 font-weight: bold !important;
             }
-            .active-topic-sidebar {
+            .ph-pt-current-topic-sidebar {
                 box-shadow: inset 5px 0px 0 0;
                 padding-left: 10px !important;
             }
-            .active-topic-header {
+            .ph-pt-current-topic-header {
                 box-shadow: inset 5px 0px 0 0 #000000;
             }
-            .active-topic-sidebar a,
-            .active-topic-header a { color: #000 !important; }
-            body[data-theme="dark"] .active-topic-sidebar,
-            body[data-theme="dark"] .active-topic-header {
+            .ph-pt-current-topic-sidebar a,
+            .ph-pt-current-topic-header a { color: #000 !important; }
+            body[data-theme="dark"] .ph-pt-current-topic-sidebar,
+            body[data-theme="dark"] .ph-pt-current-topic-header {
                 background-color: #3a352a !important;
                 box-shadow: inset 5px 0px 0 0 #e0e0e0;
             }
-            body[data-theme="dark"] .active-topic-sidebar a,
-            body[data-theme="dark"] .active-topic-header a {
+            body[data-theme="dark"] .ph-pt-current-topic-sidebar a,
+            body[data-theme="dark"] .ph-pt-current-topic-header a {
                 color: var(--ph-ui-fg) !important;
             }
         `);
@@ -11927,7 +11927,7 @@
             if (href && href.includes(currentTopicId)) {
                 const li = link.closest('li');
                 if (li) {
-                    li.classList.add('active-topic-sidebar');
+                    li.classList.add('ph-pt-current-topic-sidebar');
                     if (canScrollSidebar) {
                         const liRect = li.getBoundingClientRect();
                         const sidebarRect = rightSidebar.getBoundingClientRect();
@@ -11946,7 +11946,7 @@
             const href = link.getAttribute('href');
             if (href && href.includes(currentTopicId)) {
                 const li = link.closest('li');
-                if (li) li.classList.add('active-topic-header');
+                if (li) li.classList.add('ph-pt-current-topic-header');
             }
         });
     }
@@ -12172,13 +12172,13 @@
         // -------------------------------------------------------
         function setIcon(el, iconClass) {
             // A vizuális feliratot is megtartjuk ikonfrissítéskor (pl. lapozásnál).
-            let icon = el.querySelector(':scope > .ph-scroll-control-icon');
+            let icon = el.querySelector(':scope > .ph-pt-mobile-nav-control-icon');
             if (!icon) {
                 icon = document.createElement('span');
-                icon.className = 'ph-scroll-control-icon';
+                icon.className = 'ph-pt-mobile-nav-control-icon';
                 el.prepend(icon);
             }
-            icon.className = `ph-scroll-control-icon fas ${iconClass} fa-fw`;
+            icon.className = `ph-pt-mobile-nav-control-icon fas ${iconClass} fa-fw`;
             icon.setAttribute('aria-hidden', 'true');
         }
 
@@ -12196,8 +12196,8 @@
         function applySide(side, persist = true) {
             navSide = side === "left" ? "left" : "right";
 
-            wrap.classList.toggle("side-left", navSide === "left");
-            wrap.classList.toggle("side-right", navSide === "right");
+            wrap.classList.toggle("ph-pt-mobile-nav-left", navSide === "left");
+            wrap.classList.toggle("ph-pt-mobile-nav-right", navSide === "right");
 
             updateTabIcon();
 
@@ -12307,14 +12307,14 @@
         // -------------------------------------------------------
         function collapse() {
             isHidden = true;
-            wrap.classList.add('is-hidden');
+            wrap.classList.add('ph-pt-mobile-nav-hidden');
             updateTabIcon();
             saveNavPosition();
         }
 
         function expand() {
             isHidden = false;
-            wrap.classList.remove('is-hidden');
+            wrap.classList.remove('ph-pt-mobile-nav-hidden');
             updateTabIcon();
             saveNavPosition();
         }
@@ -12379,10 +12379,10 @@
         // -------------------------------------------------------
         // CSS
         // -------------------------------------------------------
-        injectStyleOnce('ph-mobile-scroll-nav-style', `
+        injectStyleOnce('ph-pt-mobile-nav-style', `
             /* Kompakt, a fórum világos/sötét témáját használó mobil dokk.
                A panel keskeny; a négy nagyobb érintési cél két sorban elfér. */
-            #ph-scroll-btn-wrap {
+            #ph-pt-mobile-nav-wrapper {
                 position: fixed;
                 bottom: 88px;
                 z-index: 99999;
@@ -12406,37 +12406,37 @@
                 opacity: 1;
                 isolation: isolate;
             }
-            #ph-scroll-btn-wrap, #ph-scroll-btn-wrap * {
+            #ph-pt-mobile-nav-wrapper, #ph-pt-mobile-nav-wrapper * {
                 box-sizing: border-box;
             }
             /* Sotet temaban egy keveset erosebb felulet: a vilagos oldalszoveg
                ne zavarja a panel ikonjainak/feliratainak olvashatosagat. */
-            body[data-theme="dark"] #ph-scroll-btn-wrap {
+            body[data-theme="dark"] #ph-pt-mobile-nav-wrapper {
                 --ph-scroll-glass-panel: color-mix(in srgb, var(--ph-ui-bg, #242526) 64%, transparent);
                 --ph-scroll-glass-tab: color-mix(in srgb, var(--ph-ui-bg, #242526) 81%, transparent);
                 --ph-scroll-glass-btn: color-mix(in srgb, var(--ph-ui-bg, #242526) 44%, transparent);
             }
-            #ph-scroll-btn-wrap.side-right {
+            #ph-pt-mobile-nav-wrapper.ph-pt-mobile-nav-right {
                 right: 0;
                 left: auto;
                 flex-direction: row;
             }
-            #ph-scroll-btn-wrap.side-left {
+            #ph-pt-mobile-nav-wrapper.ph-pt-mobile-nav-left {
                 left: 0;
                 right: auto;
                 flex-direction: row-reverse;
             }
-            #ph-scroll-btn-wrap.side-right.is-hidden {
+            #ph-pt-mobile-nav-wrapper.ph-pt-mobile-nav-right.ph-pt-mobile-nav-hidden {
                 transform: translateX(calc(100% - var(--ph-scroll-tab-width)));
                 opacity: .93;
             }
-            #ph-scroll-btn-wrap.side-left.is-hidden {
+            #ph-pt-mobile-nav-wrapper.ph-pt-mobile-nav-left.ph-pt-mobile-nav-hidden {
                 transform: translateX(calc(-100% + var(--ph-scroll-tab-width)));
                 opacity: .93;
             }
 
             /* A fül egyszerre nyitó/záró gomb és áthelyezhető fogantyú. */
-            #ph-scroll-tab {
+            #ph-pt-mobile-nav-tab {
                 position: relative;
                 align-self: center;
                 width: var(--ph-scroll-tab-width);
@@ -12457,9 +12457,9 @@
                 touch-action: none;
                 -webkit-tap-highlight-color: transparent;
             }
-            #ph-scroll-tab .ph-scroll-control-icon { pointer-events: none; }
+            #ph-pt-mobile-nav-tab .ph-pt-mobile-nav-control-icon { pointer-events: none; }
             /* Finom fogásjelzés: a felület függőlegesen és oldalra is húzható. */
-            #ph-scroll-tab::after {
+            #ph-pt-mobile-nav-tab::after {
                 content: '';
                 position: absolute;
                 left: calc(50% - 7px);
@@ -12471,24 +12471,24 @@
                 opacity: .42;
                 box-shadow: 0 5px 0 currentColor;
             }
-            #ph-scroll-btn-wrap.side-right #ph-scroll-tab {
+            #ph-pt-mobile-nav-wrapper.ph-pt-mobile-nav-right #ph-pt-mobile-nav-tab {
                 border-radius: 11px 0 0 11px;
                 border-right: 0;
             }
-            #ph-scroll-btn-wrap.side-left #ph-scroll-tab {
+            #ph-pt-mobile-nav-wrapper.ph-pt-mobile-nav-left #ph-pt-mobile-nav-tab {
                 border-radius: 0 11px 11px 0;
                 border-left: 0;
             }
-            #ph-scroll-tab:focus-visible {
+            #ph-pt-mobile-nav-tab:focus-visible {
                 outline: 2px solid var(--ph-ui-accent-ink, #245d92);
                 outline-offset: 2px;
             }
-            #ph-scroll-tab:active {
+            #ph-pt-mobile-nav-tab:active {
                 cursor: grabbing;
                 background: color-mix(in srgb, var(--ph-ui-accent) 11%, var(--ph-scroll-glass-tab));
             }
 
-            #ph-scroll-panel {
+            #ph-pt-mobile-nav-panel {
                 position: relative;
                 display: flex;
                 flex-direction: column;
@@ -12501,16 +12501,16 @@
                 box-shadow: 0 6px 19px rgba(0, 0, 0, .14);
                 overflow: hidden;
             }
-            #ph-scroll-btn-wrap.side-right #ph-scroll-panel {
+            #ph-pt-mobile-nav-wrapper.ph-pt-mobile-nav-right #ph-pt-mobile-nav-panel {
                 border-radius: 12px 0 0 12px;
                 border-right: 0;
             }
-            #ph-scroll-btn-wrap.side-left #ph-scroll-panel {
+            #ph-pt-mobile-nav-wrapper.ph-pt-mobile-nav-left #ph-pt-mobile-nav-panel {
                 border-radius: 0 12px 12px 0;
                 border-left: 0;
             }
             /* Nem duplázzuk a témacímet, a felugró tippben továbbra is megvan. */
-            #ph-scroll-info {
+            #ph-pt-mobile-nav-info {
                 display: flex;
                 align-items: baseline;
                 justify-content: space-between;
@@ -12522,14 +12522,14 @@
                 touch-action: manipulation;
                 -webkit-tap-highlight-color: transparent;
             }
-            #ph-scroll-info:active {
+            #ph-pt-mobile-nav-info:active {
                 background: color-mix(in srgb, var(--ph-ui-accent) 9%, transparent);
             }
-            #ph-scroll-info:focus-visible {
+            #ph-pt-mobile-nav-info:focus-visible {
                 outline: 2px solid var(--ph-ui-accent-ink, #245d92);
                 outline-offset: -2px;
             }
-            #ph-scroll-label {
+            #ph-pt-mobile-nav-label {
                 flex: 1 1 auto;
                 min-width: 0;
                 color: var(--ph-ui-fg, #202124);
@@ -12540,7 +12540,7 @@
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
-            #ph-scroll-counter {
+            #ph-pt-mobile-nav-counter {
                 flex: 0 0 auto;
                 color: var(--ph-ui-muted, #6b7280);
                 font-size: 10px;
@@ -12549,16 +12549,16 @@
                 white-space: nowrap;
             }
 
-            #ph-scroll-nav,
-            #ph-scroll-reply-nav {
+            #ph-pt-mobile-nav-controls,
+            #ph-pt-mobile-nav-reply-controls {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 4px;
                 min-width: 0;
             }
-            #ph-scroll-nav { padding-top: 5px; }
-            #ph-scroll-reply-nav { padding-top: 4px; }
-            #ph-scroll-panel :is(.ph-nav-btn, .ph-scroll-reply-btn) {
+            #ph-pt-mobile-nav-controls { padding-top: 5px; }
+            #ph-pt-mobile-nav-reply-controls { padding-top: 4px; }
+            #ph-pt-mobile-nav-panel :is(.ph-pt-mobile-nav-button, .ph-pt-mobile-nav-reply-btn) {
                 position: relative;
                 display: flex;
                 flex-direction: column;
@@ -12584,32 +12584,32 @@
                 touch-action: manipulation;
                 -webkit-tap-highlight-color: transparent;
             }
-            #ph-scroll-panel #ph-scroll-nav .ph-nav-btn {
+            #ph-pt-mobile-nav-panel #ph-pt-mobile-nav-controls .ph-pt-mobile-nav-button {
                 background: var(--ph-scroll-glass-primary);
                 border-color: color-mix(in srgb, var(--ph-ui-accent) 26%, var(--ph-scroll-dock-border));
             }
-            #ph-scroll-panel .ph-nav-btn .ph-scroll-control-icon {
+            #ph-pt-mobile-nav-panel .ph-pt-mobile-nav-button .ph-pt-mobile-nav-control-icon {
                 font-size: 15px;
                 color: var(--ph-ui-accent-ink, #245d92);
             }
-            #ph-scroll-panel .ph-scroll-reply-btn > .fas {
+            #ph-pt-mobile-nav-panel .ph-pt-mobile-nav-reply-btn > .fas {
                 font-size: 14px;
                 color: var(--ph-ui-accent-ink, #245d92);
             }
-            .ph-nav-btn-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-            #ph-scroll-panel :is(.ph-nav-btn, .ph-scroll-reply-btn):active:not(:disabled) {
+            .ph-pt-mobile-nav-button-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+            #ph-pt-mobile-nav-panel :is(.ph-pt-mobile-nav-button, .ph-pt-mobile-nav-reply-btn):active:not(:disabled) {
                 background: color-mix(in srgb, var(--ph-ui-accent) 21%, var(--ph-scroll-glass-tab));
                 transform: scale(.97);
             }
-            #ph-scroll-panel :is(.ph-nav-btn, .ph-scroll-reply-btn):focus-visible {
+            #ph-pt-mobile-nav-panel :is(.ph-pt-mobile-nav-button, .ph-pt-mobile-nav-reply-btn):focus-visible {
                 outline: 2px solid var(--ph-ui-accent-ink, #245d92);
                 outline-offset: 0;
             }
-            #ph-scroll-panel :is(.ph-nav-btn, .ph-scroll-reply-btn):disabled {
+            #ph-pt-mobile-nav-panel :is(.ph-pt-mobile-nav-button, .ph-pt-mobile-nav-reply-btn):disabled {
                 opacity: .36 !important;
                 cursor: default;
             }
-            #ph-scroll-back-depth {
+            #ph-pt-mobile-nav-back-depth {
                 position: absolute;
                 top: 2px;
                 right: 2px;
@@ -12622,10 +12622,10 @@
                 font-weight: 800;
                 line-height: 1.2;
             }
-            #ph-scroll-back-depth[hidden] { display: none !important; }
+            #ph-pt-mobile-nav-back-depth[hidden] { display: none !important; }
             @media (prefers-reduced-motion: reduce) {
-                #ph-scroll-btn-wrap,
-                #ph-scroll-panel :is(.ph-nav-btn, .ph-scroll-reply-btn) { transition: none; }
+                #ph-pt-mobile-nav-wrapper,
+                #ph-pt-mobile-nav-panel :is(.ph-pt-mobile-nav-button, .ph-pt-mobile-nav-reply-btn) { transition: none; }
             }
         `);
 
@@ -12633,19 +12633,19 @@
         // HTML
         // -------------------------------------------------------
         const wrap = document.createElement('div');
-        wrap.id = 'ph-scroll-btn-wrap';
+        wrap.id = 'ph-pt-mobile-nav-wrapper';
         wrap.style.bottom = Math.max(10, Math.min(window.innerHeight - 80, navPos.bottom)) + 'px';
 
         const tab = document.createElement('div');
-        tab.id = 'ph-scroll-tab';
+        tab.id = 'ph-pt-mobile-nav-tab';
         tab.setAttribute('role', 'button');
         tab.tabIndex = 0;
 
         const panel = document.createElement('div');
-        panel.id = 'ph-scroll-panel';
+        panel.id = 'ph-pt-mobile-nav-panel';
 
         const info = document.createElement('div');
-        info.id = 'ph-scroll-info';
+        info.id = 'ph-pt-mobile-nav-info';
         info.setAttribute('role', 'button');
         info.setAttribute('aria-label', 'Ugrás az aktuális hozzászóláshoz');
         info.tabIndex = 0;
@@ -12655,34 +12655,34 @@
             : 'Ugrás az aktuális hozzászóláshoz';
 
         const counterEl = document.createElement('span');
-        counterEl.id = 'ph-scroll-counter';
+        counterEl.id = 'ph-pt-mobile-nav-counter';
         counterEl.textContent = '…';
 
         const labelEl = document.createElement('span');
-        labelEl.id = 'ph-scroll-label';
+        labelEl.id = 'ph-pt-mobile-nav-label';
         labelEl.textContent = 'Válassz…';
 
         info.appendChild(labelEl);
         info.appendChild(counterEl);
 
         const nav = document.createElement('div');
-        nav.id = 'ph-scroll-nav';
+        nav.id = 'ph-pt-mobile-nav-controls';
 
         const prevBtn = document.createElement('button');
-        prevBtn.className = 'ph-nav-btn';
+        prevBtn.className = 'ph-pt-mobile-nav-button';
         prevBtn.type = 'button';
 
         const nextBtn = document.createElement('button');
-        nextBtn.className = 'ph-nav-btn';
+        nextBtn.className = 'ph-pt-mobile-nav-button';
         nextBtn.type = 'button';
 
         const prevText = document.createElement('span');
-        prevText.className = 'ph-nav-btn-label';
+        prevText.className = 'ph-pt-mobile-nav-button-label';
         prevText.textContent = 'Előző';
         prevBtn.appendChild(prevText);
 
         const nextText = document.createElement('span');
-        nextText.className = 'ph-nav-btn-label';
+        nextText.className = 'ph-pt-mobile-nav-button-label';
         nextText.textContent = 'Következő';
         nextBtn.appendChild(nextText);
 
@@ -12690,20 +12690,20 @@
         nav.appendChild(nextBtn);
 
         const replyNav = document.createElement('div');
-        replyNav.id = 'ph-scroll-reply-nav';
+        replyNav.id = 'ph-pt-mobile-nav-reply-controls';
 
         const parentBtn = document.createElement('button');
         parentBtn.type = 'button';
-        parentBtn.className = 'ph-scroll-reply-btn';
+        parentBtn.className = 'ph-pt-mobile-nav-reply-btn';
         parentBtn.innerHTML = '<span class="fas fa-reply" aria-hidden="true"></span><span>Előzmény</span>';
 
         const backBtn = document.createElement('button');
         backBtn.type = 'button';
-        backBtn.className = 'ph-scroll-reply-btn';
+        backBtn.className = 'ph-pt-mobile-nav-reply-btn';
         backBtn.innerHTML = '<span class="fas fa-undo" aria-hidden="true"></span><span>Vissza</span>';
 
         const backDepth = document.createElement('span');
-        backDepth.id = 'ph-scroll-back-depth';
+        backDepth.id = 'ph-pt-mobile-nav-back-depth';
         backDepth.hidden = true;
         backBtn.appendChild(backDepth);
 
@@ -12961,7 +12961,7 @@
 
             if (fromPager) {
                 // Az alapnézet eredeti betöltését nem módosítjuk.
-                if (document.querySelector('ul.ph-tv-active, ul.ph-mv-active')) {
+                if (document.querySelector('ul.ph-pt-thread-active, ul.ph-pt-modern-active')) {
                     requestAnimationFrame(() => tryScroll(1));
                 }
                 // Második ellenőrzés a képek miatti magasságváltozáshoz.
