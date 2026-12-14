@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Prohardver Fórum – Power Tools
 // @namespace    https://github.com/lkristof/userscripts
-// @version      2.5.3
+// @version      2.5.4
 // @description  PH Fórum extra funkciók, fejlécbe épített beállításokkal.
 // @icon         https://cdn.rios.hu/design/ph/logo-favicon.png
 //
@@ -144,6 +144,15 @@
 
     const CHANGELOG_SEEN_KEY = 'ph_power_tools_last_seen_changelog_version';
     const CHANGELOG = [
+        {
+            version: '2.5.4',
+            title: '2026.12.14',
+            changes: [
+                '[FIXED] A keresési találatból megnyitott Hozzászólás-lánc a kiválasztott hozzászólástól keresi a további válaszokat.',
+                '[CHANGED] Egyszerűsödött a beállítások, a Gist-szinkron, a nézetek és a szmájlikezelés kódja.',
+                '[CHANGED] A szkript saját HTML-azonosítói és CSS-osztályai egységes ph-pt- előtagot kaptak.',
+            ]
+        },
         {
             version: '2.5.3',
             title: '2026.11.08',
@@ -5021,9 +5030,9 @@
                 const {posts} = await loadChainPage(session, first, to);
                 scanned++;
                 session.cursor = to;
-                // Ures lekeres csak akkor allitja le a keresest, ha mar nincs
-                // ismert kesobbi oldal; torolt ID-blokkokat tovabb leptetjuk.
-                if (!posts.length && (!Number.isFinite(session.latestId) || to >= session.latestId)) {
+                // Egy üres blokk után is lehet újabb találat a keresési oldalon.
+                if (!posts.length && to >= session.maxLocalId &&
+                    (!Number.isFinite(session.latestId) || to >= session.latestId)) {
                     session.repliesExhausted = true;
                     break;
                 }
@@ -5193,10 +5202,16 @@
             const localPosts = Array.from(document.querySelectorAll('li[data-id]'))
                 .filter(post => post.querySelector(':scope > .message'));
             const localIds = new Set(localPosts.map(post => post.dataset.id));
-            const maxId = Math.max(0, ...localPosts.map(post => Number(post.dataset.id) || 0));
+            const maxLocalId = Math.max(0, ...localPosts.map(post => Number(post.dataset.id) || 0));
             const topicBase = getTopicBasePath() || '';
             const onLatestPage = /\/friss\.html$/.test(location.pathname);
-            const latestFromPager = topicBase ? latestPostIdFromPager(topicBase, maxId) : maxId;
+            const onSearchPage = location.pathname === `${topicBase}keres.php`;
+            const selectedId = Number(li.dataset.id);
+            // A keresési találatok nem fedik le a köztes hozzászólásokat.
+            const cursor = onSearchPage && Number.isSafeInteger(selectedId) && selectedId > 0
+                ? selectedId
+                : maxLocalId;
+            const latestFromPager = topicBase ? latestPostIdFromPager(topicBase, maxLocalId) : maxLocalId;
             chainSession = {
                 startLi: li,
                 topicBase,
@@ -5209,8 +5224,9 @@
                 // Csak e munkamenet gyors hozzaferese; az oldalak globalis
                 // chainPageCache-je tuleli a popup bezarasat is.
                 pageCache: new Map(),
-                cursor: maxId,
-                latestId: onLatestPage ? maxId : (latestFromPager > maxId ? latestFromPager : Infinity),
+                cursor,
+                maxLocalId,
+                latestId: onLatestPage ? maxLocalId : (latestFromPager > maxLocalId ? latestFromPager : Infinity),
                 ancestorsExhausted: false,
                 repliesExhausted: false,
                 status: {parents: '', replies: ''},
