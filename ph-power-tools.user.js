@@ -71,9 +71,6 @@
         KEYS.KEK.GALLERY_DELETED,
     ]);
 
-    const STORAGE_KEY = KEYS.SETTINGS;
-    const SECRETS_KEY = KEYS.SECRETS;
-
     // A biztonsági mentés a helyi beállításokat tartalmazza; a titkos
     // kapcsolati adatok csak kifejezett, alapból kikapcsolt opcióval kerülnek bele.
     // A titkos adatokat tartalmazó JSON nincs titkosítva, és nem megy a Gistbe.
@@ -332,20 +329,15 @@
         );
     }
 
-    function prettyName(key) {
-        return settingDefinitions[key]?.label || key;
-    }
-
     const storage = createSyncedStorage();
     await storage.init();
 
     function getMergedSettings() {
-        const local = safeJsonParse(storage.getItem(STORAGE_KEY) || '{}', {});
+        const local = safeJsonParse(storage.getItem(KEYS.SETTINGS) || '{}', {});
         return { ...defaultSettings, ...local };
     }
 
     const savedSettings = getMergedSettings();
-    let draftSettings = {...savedSettings};
 
     function phPtShouldSmoothScroll() {
         return !!savedSettings.smoothScrolling &&
@@ -384,67 +376,57 @@
         if (typeof GM === "object" && typeof GM.setValue === "function") return await GM.setValue(key, val);
     }
 
-    function lsLoad() {
-        try { return JSON.parse(localStorage.getItem(SECRETS_KEY) || "{}") || {}; }
+    function loadLocalSecrets() {
+        try { return JSON.parse(localStorage.getItem(KEYS.SECRETS) || "{}") || {}; }
         catch { return {}; }
-    }
-
-    function lsSave(obj) {
-        localStorage.setItem(SECRETS_KEY, JSON.stringify(obj || {}));
-    }
-
-    function lsClear() {
-        localStorage.removeItem(SECRETS_KEY);
     }
 
     // A GM-tároló minden PH-domainen közös, a korábbi localStorage viszont
     // domainenként különálló. A régi példányt az adott domainen eltávolítjuk.
     function clearLegacySecrets() {
-        try { lsClear(); }
+        try { localStorage.removeItem(KEYS.SECRETS); }
         catch (error) {
             console.warn('[PH Power Tools] Legacy secrets cleanup failed:', error);
         }
     }
 
     async function loadSecrets() {
-        if (hasGM()) {
-            const s = await gmGet(SECRETS_KEY, null);
-            if (s && typeof s === "object") {
-                clearLegacySecrets();
-                return s;
-            }
+        if (!hasGM()) return loadLocalSecrets();
 
-            const legacy = lsLoad();
-            if (legacy && Object.keys(legacy).length) {
-                // Csak sikeres GM-mentés után törölhető a régi helyi példány.
-                await gmSet(SECRETS_KEY, legacy);
-                clearLegacySecrets();
-                return legacy;
-            }
-            return {};
+        const saved = await gmGet(KEYS.SECRETS, null);
+        if (saved && typeof saved === 'object') {
+            clearLegacySecrets();
+            return saved;
         }
 
-        return lsLoad();
+        const legacy = loadLocalSecrets();
+        if (!Object.keys(legacy).length) return {};
+
+        // Csak sikeres GM-mentés után törölhető a régi helyi példány.
+        await gmSet(KEYS.SECRETS, legacy);
+        clearLegacySecrets();
+        return legacy;
     }
 
     async function saveSecrets(secrets) {
+        const values = secrets || {};
         if (hasGM()) {
-            await gmSet(SECRETS_KEY, secrets || {});
+            await gmSet(KEYS.SECRETS, values);
             clearLegacySecrets();
-            return;
+        } else {
+            localStorage.setItem(KEYS.SECRETS, JSON.stringify(values));
         }
-        return lsSave(secrets);
     }
 
     async function clearSecrets() {
         if (hasGM()) {
             // Az üres objektum szándékos törlést jelöl. A GM-kulcs eltávolítása
             // egy másik PH-domain régi localStorage-ából visszamigrálhatna adatokat.
-            await gmSet(SECRETS_KEY, {});
+            await gmSet(KEYS.SECRETS, {});
             clearLegacySecrets();
-            return;
+        } else {
+            localStorage.removeItem(KEYS.SECRETS);
         }
-        return lsClear();
     }
 
     function safeJsonParse(str, fallback) {
@@ -684,7 +666,6 @@
             document.head.appendChild(el);
         }
         if (el.textContent !== cssText) el.textContent = cssText;
-        return el;
     }
 
     function userscriptHttpRequest({ method = "GET", url, headers = {}, body = null, timeout = 20000 }) {
@@ -887,8 +868,7 @@
             return localVal;
         }
 
-        function applyRemoteBlob(remoteBlob) {
-            const remote = normalizeRemoteBlob(remoteBlob);
+        function applyRemoteBlob(remote) {
             const hasOwn = key => Object.prototype.hasOwnProperty.call(remote, key);
             const remoteResetTs = hasOwn(KEYS.KEK.GALLERY_RESET_TS)
                 ? toTimestamp(remote[KEYS.KEK.GALLERY_RESET_TS])
@@ -946,7 +926,7 @@
 
         async function pullAndMergeNow() {
             if (!ENABLE_GIST_SYNC) return { galleryCount: 0 };
-            const remote = await fetchGistBlob();
+            const remote = normalizeRemoteBlob(await fetchGistBlob());
             return applyRemoteBlob(remote);
         }
 
@@ -974,12 +954,11 @@
 
             for (let attempt = 1; attempt <= maxAttempts; attempt++) {
                 try {
-                    const fetchedRemote = await fetchGistBlob();
+                    const remote = normalizeRemoteBlob(await fetchGistBlob());
 
                     // Pull mindig megelőzi a push-t. A nem dirty helyi cache-t
                     // felülírja a Gist, a dirty kulcsokat biztonságosan merge-eli.
-                    applyRemoteBlob(fetchedRemote);
-                    const remote = normalizeRemoteBlob(fetchedRemote);
+                    applyRemoteBlob(remote);
 
                     if (!dirtyKeys.size) {
                         return { ok: true, changed: false };
@@ -1101,8 +1080,7 @@
     }
 
     function isOnPage(path) {
-        const regex = new RegExp('^\\/' + path + '\\/');
-        return regex.test(location.pathname);
+        return location.pathname.startsWith(`/${path}/`);
     }
 
     function getTopicBasePath() {
@@ -1288,7 +1266,6 @@
         const isDark = phPtDetectDark();
         document.body.dataset.theme = isDark ? "dark" : "light";
         phPtSyncSitePalette();
-        return isDark;
     }
 
     function waitForHeader() {
@@ -1344,6 +1321,7 @@
         if (container.querySelector('#ph-power-tools-dropdown')) return;
         phPtSyncSitePalette();
         const scriptVersion = getScriptVersion();
+        const draftSettings = { ...savedSettings };
         const li = document.createElement('li');
         li.id = 'ph-power-tools-dropdown';
         li.className = 'dropdown';
@@ -1418,7 +1396,7 @@
                                                 aria-pressed="${draftSettings[key] ? 'true' : 'false'}">
                                             <span class="ph-setting-copy">
                                                 <span class="ph-setting-label">
-                                                    ${prettyName(key)}
+                                                    ${settingDefinitions[key].label}
                                                     ${settingDefinitions[key].tooltip ? `<i class="fas fa-info-circle ph-tooltip-icon" data-tooltip="${settingDefinitions[key].tooltip}"></i>` : ''}
                                                 </span>
                                             </span>
@@ -1682,12 +1660,10 @@
             document.body.appendChild(changelogEl);
         }
 
-        function renderColorsModal(settings) {
+        function renderColorsModal(palette) {
             const modal = document.getElementById("ph-colors-modal");
             const body = modal?.querySelector("#ph-colors-body");
-            if (!modal || !body) return;
-
-            const pal = settings.colorizePalette || DEFAULT_COLORIZE_PALETTE;
+            if (!body) return;
 
             const colorizeFields = [
                 { key: "own",         label: "Saját" },
@@ -1731,7 +1707,7 @@
                                             class="ph-color-input"
                                             data-theme="${theme}"
                                             data-k="${f.key}"
-                                            value="${pal?.[theme]?.[f.key] || DEFAULT_COLORIZE_PALETTE[theme][f.key]}">
+                                            value="${palette?.[theme]?.[f.key] || DEFAULT_COLORIZE_PALETTE[theme][f.key]}">
                                     </label>
                                 `).join("")}
                             </div>
@@ -1743,8 +1719,16 @@
 
         container.prepend(li);
 
+        function bindDialogOpener(selector, openDialog) {
+            li.querySelector(selector)?.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                li.querySelector('.dropdown-toggle')?.click();
+                setTimeout(openDialog, 0);
+            });
+        }
+
         const changelogModal = document.getElementById('ph-changelog-modal');
-        const changelogBtn = li.querySelector('#ph-open-changelog');
         let changelogClosedOnThisPage = false;
 
         function compareVersions(a, b) {
@@ -1850,12 +1834,7 @@
             void saveSeenChangelogVersion();
         }
 
-        changelogBtn?.addEventListener('click', event => {
-            event.preventDefault();
-            event.stopPropagation();
-            li.querySelector('.dropdown-toggle')?.click();
-            setTimeout(() => openChangelogModal(), 0);
-        });
+        bindDialogOpener('#ph-open-changelog', openChangelogModal);
         changelogModal?.querySelector('#ph-changelog-close')?.addEventListener('click', closeChangelogModal);
         changelogModal?.querySelector('#ph-changelog-done')?.addEventListener('click', closeChangelogModal);
         changelogModal?.addEventListener('click', event => {
@@ -1885,15 +1864,10 @@
             }
         }
 
-        const openBtn = li.querySelector('#ph-open-secrets');
         const modal = document.getElementById('ph-secrets-modal');
-        const openColorsBtn = li.querySelector('#ph-open-colors');
         const colorsModal = document.getElementById('ph-colors-modal');
 
-        let colorsDraftPalette = null;
-
         const backupModal = document.getElementById('ph-backup-modal');
-        const openBackupBtn = li.querySelector('#ph-open-backup');
         const backupStatus = backupModal?.querySelector('#ph-backup-status');
         const backupFileInput = backupModal?.querySelector('#ph-backup-file');
         const backupExportBtn = backupModal?.querySelector('#ph-backup-export');
@@ -1932,17 +1906,12 @@
             refreshBackupOptions();
         }
 
-        openBackupBtn?.addEventListener('click', event => {
-            event.preventDefault();
-            event.stopPropagation();
-            li.querySelector('.dropdown-toggle')?.click();
-            setTimeout(() => {
-                phPtSyncThemeAttr();
-                if (backupSecretsInput) backupSecretsInput.checked = false;
-                refreshBackupOptions();
-                if (backupStatus) backupStatus.textContent = '';
-                if (backupModal) backupModal.style.display = 'flex';
-            }, 0);
+        bindDialogOpener('#ph-open-backup', () => {
+            phPtSyncThemeAttr();
+            if (backupSecretsInput) backupSecretsInput.checked = false;
+            refreshBackupOptions();
+            if (backupStatus) backupStatus.textContent = '';
+            if (backupModal) backupModal.style.display = 'flex';
         });
 
         backupModal?.addEventListener('click', event => {
@@ -2072,30 +2041,16 @@
             if (!colorsModal) return;
             phPtSyncThemeAttr();
 
-            const currentSettings = getMergedSettings();
-            colorsDraftPalette = structuredClone(currentSettings.colorizePalette || DEFAULT_COLORIZE_PALETTE);
-
-            // render: a draftból
-            renderColorsModal({ colorizePalette: colorsDraftPalette });
-
+            renderColorsModal(getMergedSettings().colorizePalette);
             colorsModal.style.display = "flex";
         }
 
         function closeColorsModal() {
             if (!colorsModal) return;
             colorsModal.style.display = "none";
-            colorsDraftPalette = null;
         }
 
-        // 🎨 gomb katt: nyit
-        openColorsBtn?.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-
-            // zárjuk a dropdownot, majd nyissuk a modalt a következő tick-ben
-            li.querySelector('.dropdown-toggle')?.click();
-            setTimeout(openColorsModal, 0);
-        });
+        bindDialogOpener('#ph-open-colors', openColorsModal);
 
         // háttér katt: zár
         colorsModal?.addEventListener('click', (e) => {
@@ -2123,7 +2078,7 @@
 
             currentSettings.colorizePalette = newPal;
 
-            storage.setItem(STORAGE_KEY, JSON.stringify(currentSettings));
+            storage.setItem(KEYS.SETTINGS, JSON.stringify(currentSettings));
             await storage.flush();
 
             closeColorsModal();
@@ -2134,8 +2089,7 @@
         colorsModal?.querySelector('#ph-colors-reset')?.addEventListener('click', (e) => {
             e.preventDefault();
 
-            colorsDraftPalette = structuredClone(DEFAULT_COLORIZE_PALETTE);
-            renderColorsModal({ colorizePalette: colorsDraftPalette });
+            renderColorsModal(DEFAULT_COLORIZE_PALETTE);
         });
 
         async function openSecretsModal() {
@@ -2176,14 +2130,7 @@
             modal.style.display = 'none';
         }
 
-        openBtn?.addEventListener('click', async (e) => {
-            e.preventDefault();
-            e.stopPropagation(); // ne zárja be a dropdownot
-
-            // zárjuk a dropdownot, majd nyissuk a modalt a következő tick-ben
-            li.querySelector('.dropdown-toggle')?.click();
-            setTimeout(openSecretsModal, 0);
-        });
+        bindDialogOpener('#ph-open-secrets', openSecretsModal);
 
         // háttérre katt = bezár
         modal?.addEventListener('click', (e) => {
@@ -2329,7 +2276,7 @@
         menu.addEventListener('click', e => e.stopPropagation());
 
         applyBtn.addEventListener('click', async () => {
-            storage.setItem(STORAGE_KEY, JSON.stringify(draftSettings));
+            storage.setItem(KEYS.SETTINGS, JSON.stringify(draftSettings));
             await storage.flush();
             li.querySelector('.dropdown-toggle').click();
             location.reload();
@@ -2367,18 +2314,6 @@
                 }
             });
         });
-    }
-
-    function runModule(name, fn) {
-        if (typeof fn !== 'function') {
-            console.warn(`[PH Power Tools] Module missing: ${name}`);
-            return;
-        }
-        try {
-            fn();
-        } catch (e) {
-            console.error(`[PH Power Tools] Module failed: ${name}`, e);
-        }
     }
 
     function initThemeSync() {
@@ -2553,7 +2488,6 @@
                 background: color-mix(in srgb, var(--ph-ui-accent) 15%, transparent);
             }
             .ph-menu-title,
-            .ph-menu-subtitle,
             .ph-dialog-title,
             .ph-dialog-subtitle {
                 display: block;
@@ -2565,7 +2499,6 @@
                 font-weight: 700;
                 color: var(--ph-ui-fg);
             }
-            .ph-menu-subtitle,
             .ph-dialog-subtitle {
                 margin-top: 2px;
                 font-size: 10.5px;
@@ -3651,38 +3584,44 @@
         const isTema = isOnPage("tema");
         const isPrivat = isOnPage("privat");
         const isNyeremenyjatek = isOnPage("nyeremenyjatek");
+        const isEditorPage = isTema || isPrivat;
 
         const hasThreadLists = !!document.querySelector(
             '.user-thread-list-lms, .user-thread-list-fav'
         );
 
-        if (!isTema && !isPrivat && !isNyeremenyjatek && !hasThreadLists) return;
+        if (!isEditorPage && !isNyeremenyjatek && !hasThreadLists) return;
 
         const modules = [
-            { name: "messageScroller", when: () => isTema, fn: messageScroller },
-            { name: "colorize", when: () => isTema && savedSettings.colorize, fn: colorize },
-            { name: "messageChainPopup", when: () => isTema && savedSettings.messageChainPopup, fn: messageChainPopup },
-            { name: "markNewPosts", when: () => isTema && savedSettings.markNewPosts, fn: markNewPosts },
-            { name: "linkRedirect", when: () => isTema && savedSettings.linkRedirect, fn: linkRedirect },
-            { name: "offHider", when: () => isTema && savedSettings.offHider, fn: offHider },
-            { name: "wideView", when: () => isTema && savedSettings.wideView, fn: wideView },
-            { name: "threadView", when: () => isTema && savedSettings.threadView, fn: threadView },
-            { name: "modernView", when: () => isTema && savedSettings.modernView, fn: modernView },
+            [messageScroller, isTema],
+            [colorize, isTema && savedSettings.colorize],
+            [messageChainPopup, isTema && savedSettings.messageChainPopup],
+            [markNewPosts, isTema && savedSettings.markNewPosts],
+            [linkRedirect, isTema && savedSettings.linkRedirect],
+            [offHider, isTema && savedSettings.offHider],
+            [wideView, isTema && savedSettings.wideView],
+            [threadView, isTema && savedSettings.threadView],
+            [modernView, isTema && savedSettings.modernView],
             // A célpozíciót már a kiválasztott Modern/Thread elrendezés alapján számoljuk.
-            { name: "msgAnchorHighlight", when: () => isTema && savedSettings.msgAnchorHighlight, fn: msgAnchorHighlight },
-            { name: "keyboardNavigation", when: () => isTema && savedSettings.keyboardNavigation, fn: keyboardNavigation },
-            { name: "hideUsers", when: () => isTema && savedSettings.hideUsers, fn: hideUsers },
-            { name: "extraSmilies", when: () => (isTema || isPrivat) && savedSettings.extraSmilies, fn: extraSmilies },
-            { name: "kekShUploader", when: () => (isTema || isPrivat) && savedSettings.kekShUploader, fn: kekShUploader },
-            { name: "giveawayAnswerChecker", when: () => isNyeremenyjatek && savedSettings.giveawayAnswerChecker, fn: giveawayAnswerChecker },
-            { name: "stickySidebar", when: () => savedSettings.stickySidebar, fn: stickySidebar },
-            { name: "highlightCurrentTopic", when: () => isTema && savedSettings.currentTopicHighlight, fn: highlightCurrentTopic },
-            { name: "mobileScrollNav", when: () => isTema && savedSettings.mobileScrollNav, fn: mobileScrollNav },
-            { name: "sortThreadListsByNewPosts", when: () => hasThreadLists && savedSettings.sortThreadListsByNewPosts, fn: sortThreadListsByNewPosts },
+            [msgAnchorHighlight, isTema && savedSettings.msgAnchorHighlight],
+            [keyboardNavigation, isTema && savedSettings.keyboardNavigation],
+            [hideUsers, isTema && savedSettings.hideUsers],
+            [extraSmilies, isEditorPage && savedSettings.extraSmilies],
+            [kekShUploader, isEditorPage && savedSettings.kekShUploader],
+            [giveawayAnswerChecker, isNyeremenyjatek && savedSettings.giveawayAnswerChecker],
+            [stickySidebar, savedSettings.stickySidebar],
+            [highlightCurrentTopic, isTema && savedSettings.currentTopicHighlight],
+            [mobileScrollNav, isTema && savedSettings.mobileScrollNav],
+            [sortThreadListsByNewPosts, hasThreadLists && savedSettings.sortThreadListsByNewPosts],
         ];
 
-        for (const m of modules) {
-            if (m.when()) runModule(m.name, m.fn);
+        for (const [startModule, enabled] of modules) {
+            if (!enabled) continue;
+            try {
+                startModule();
+            } catch (error) {
+                console.error(`[PH Power Tools] Module failed: ${startModule.name}`, error);
+            }
         }
     }
 
@@ -4316,13 +4255,6 @@
             }
             #${MODAL_ID} .ph-pt-chain-post-content a {
                 overflow-wrap: anywhere;
-            }
-            #${MODAL_ID} .ph-pt-chain-empty {
-                padding: 10px 12px;
-                border: 1px dashed var(--ph-ui-border);
-                border-radius: 9px;
-                color: var(--ph-ui-muted);
-                font-size: 12px;
             }
             #${MODAL_ID} .ph-pt-chain-footer {
                 justify-content: space-between;
@@ -5399,22 +5331,19 @@
 
         function attachChainLinks() {
             document.querySelectorAll('li[data-id] .message-head-btns').forEach(opts => {
-                if (qs(opts, '.ph-pt-chain-link')) {
-                    const existing = qs(opts, '.ph-pt-chain-link');
-                    existing.title = 'Hozzászólás-lánc megtekintése';
-                    existing.setAttribute('aria-label', 'Hozzászólás-lánc megtekintése');
-                    existing.setAttribute('aria-haspopup', 'dialog');
-                    if (!existing.hasAttribute('aria-expanded')) existing.setAttribute('aria-expanded', 'false');
-                    return;
+                const existing = qs(opts, '.ph-pt-chain-link');
+                const button = existing || document.createElement('a');
+                if (!existing) {
+                    button.className = 'ph-pt-chain-link message-btn';
+                    button.href = 'javascript:;';
+                    button.role = 'button';
                 }
-                const button = document.createElement('a');
-                button.className = 'ph-pt-chain-link message-btn';
-                button.href = 'javascript:;';
-                button.role = 'button';
                 button.title = 'Hozzászólás-lánc megtekintése';
                 button.setAttribute('aria-label', 'Hozzászólás-lánc megtekintése');
                 button.setAttribute('aria-haspopup', 'dialog');
-                button.setAttribute('aria-expanded', 'false');
+                if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+
+                if (existing) return;
                 button.innerHTML = '<span class="fas fa-link fa-fw"></span> <span class="ph-pt-chain-text d-none d-sm-inline">Lánc</span>';
                 opts.prepend(button);
             });
@@ -5479,11 +5408,8 @@
                     if (shouldRedirect(url)) {
                         url.hostname = location.hostname;
                         link.href = url.href;
-
-                        // Opcionális: jelöljük meg, hogy lássuk, mit cseréltünk (debug)
-                        // link.style.borderBottom = "2px dotted green";
                     }
-                } catch (e) {
+                } catch {
                     // Érvénytelen URL esetén ne omoljon össze
                 }
             });
@@ -6103,10 +6029,7 @@
             return {
                 total: (leftHidden ? 0 : LEFT_PX) + center + RIGHT_PX + (2 * GAP_PX),
                 center,
-                baseCenter: center,
                 leftHidden,
-                maxWithLeft,
-                maxWithoutLeft,
             };
         }
 
@@ -6203,19 +6126,19 @@
             const handle = document.querySelector(`.${HANDLE_CLASS}`);
             if (!handle) return;
 
-            const { baseCenter, leftHidden } = calculateLayout(centerPx);
+            const { center, leftHidden } = calculateLayout(centerPx);
             const { min, maxWithoutLeft } = getCenterBounds();
             const value = handle.querySelector('.ph-wide-resize-value');
 
             handle.setAttribute('aria-valuemin', String(Math.round(min)));
             handle.setAttribute('aria-valuemax', String(Math.round(maxWithoutLeft)));
-            handle.setAttribute('aria-valuenow', String(Math.round(baseCenter)));
+            handle.setAttribute('aria-valuenow', String(Math.round(center)));
             handle.title =
-                `Szélesség: ${Math.round(baseCenter)} px` +
+                `Szélesség: ${Math.round(center)} px` +
                 (leftHidden ? ' • bal panel elrejtve' : '') +
                 ' • húzás: méretezés • dupla katt: automatikus';
 
-            if (value) value.textContent = `${Math.round(baseCenter)} px`;
+            if (value) value.textContent = `${Math.round(center)} px`;
         }
 
         function applyLayout(forcedCenter = null) {
@@ -6282,7 +6205,7 @@
                 if (e.button !== 0 && e.pointerType === 'mouse') return;
                 e.preventDefault();
 
-                const currentCenter = calculateLayout().baseCenter;
+                const currentCenter = calculateLayout().center;
 
                 dragging = true;
                 dragStartX = e.clientX;
@@ -6306,7 +6229,6 @@
 
                 dragCurrentCenter = nextCenter;
                 applyLayout(nextCenter);
-                updateHandleUI(nextCenter);
             });
 
             handle.addEventListener('pointerup', finishDrag);
@@ -6330,7 +6252,7 @@
                     return;
                 }
 
-                const current = calculateLayout().baseCenter;
+                const current = calculateLayout().center;
                 const step = e.shiftKey ? RESIZE_STEP_PX * 5 : RESIZE_STEP_PX;
                 const direction = e.key === 'ArrowLeft' ? -1 : 1;
                 const { min, maxWithoutLeft } = getCenterBounds();
@@ -6342,7 +6264,6 @@
             });
 
             center.appendChild(handle);
-            updateHandleUI();
         }
 
         window.addEventListener('resize', () => {
@@ -10199,6 +10120,7 @@
     }
 
     function extraSmilies() {
+        const editorSelector = '.mce-content-body[contenteditable="true"]';
         const EXTRA_SMILIES = [
             { code: ':kacsint:', src: 'https://cdn.rios.hu/dl/upc/2026-02/19/413301_zci2vqvz44ogabsm_kacsint.gif' },
             { code: ':integet:', src: 'https://cdn.rios.hu/dl/upc/2026-02/19/413301_x8naxemjfjtk5vvs_integet.gif' },
@@ -10262,17 +10184,7 @@
             { code: ':igen:', src: 'https://cdn.rios.hu/dl/upc/2026-02/19/413301_m97zu6ylsflhdw5g_igen.gif' },
         ];
 
-        // --- Segédfüggvény: van-e kód bármelyik szövegcsomópontban ---
-        function hasCodeInText(root, code) {
-            const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-            let n;
-            while ((n = tw.nextNode())) {
-                if (n.textContent.includes(code)) return true;
-            }
-            return false;
-        }
-
-        // --- Szmájli csere: csak szöveg-node-okban, per-smiley writeback ---
+        // A szmájlikódokat csak szövegcsomópontokban cseréljük le.
         function checkAndReplace(editor) {
             let html = editor.innerHTML;
             let anyChange = false;
@@ -10282,41 +10194,32 @@
                 tempDiv.innerHTML = html;
 
                 let changedThisSmiley = false;
+                const walker = document.createTreeWalker(tempDiv, NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) {
+                    if (!node.parentNode || !node.textContent.includes(smiley.code)) continue;
 
-                if (hasCodeInText(tempDiv, smiley.code)) {
-                    const walk = document.createTreeWalker(tempDiv, NodeFilter.SHOW_TEXT, null, false);
-                    let node;
-                    while ((node = walk.nextNode())) {
-                        if (!node.parentNode) continue;
-
-                        // (Opcionális) Ha bizonyos tagekben nem akarsz cserét:
-                        // if (node.parentNode.closest('code, pre')) continue;
-
-                        if (node.textContent.includes(smiley.code)) {
-                            const parts = node.textContent.split(smiley.code);
-                            const fragment = document.createDocumentFragment();
-
-                            parts.forEach((part, i) => {
-                                fragment.appendChild(document.createTextNode(part));
-                                if (i < parts.length - 1) {
-                                    const img = document.createElement('img');
-                                    img.src = smiley.src;
-                                    img.alt = smiley.code;
-                                    img.setAttribute('data-mce-src', smiley.src);
-                                    img.style.verticalAlign = 'middle';
-                                    fragment.appendChild(img);
-                                }
-                            });
-
-                            node.parentNode.replaceChild(fragment, node);
-                            changedThisSmiley = true;
-                            anyChange = true;
+                    const parts = node.textContent.split(smiley.code);
+                    const fragment = document.createDocumentFragment();
+                    parts.forEach((part, index) => {
+                        fragment.appendChild(document.createTextNode(part));
+                        if (index < parts.length - 1) {
+                            const img = document.createElement('img');
+                            img.src = smiley.src;
+                            img.alt = smiley.code;
+                            img.setAttribute('data-mce-src', smiley.src);
+                            img.style.verticalAlign = 'middle';
+                            fragment.appendChild(img);
                         }
-                    }
+                    });
+
+                    node.parentNode.replaceChild(fragment, node);
+                    changedThisSmiley = true;
                 }
 
                 if (changedThisSmiley) {
-                    html = tempDiv.innerHTML; // csak akkor írjuk vissza, ha tényleg volt csere ebben a körben
+                    html = tempDiv.innerHTML;
+                    anyChange = true;
                 }
             });
 
@@ -10339,43 +10242,29 @@
 
         // --- Duplázás elleni beszúrás gombos kattintásra ---
         function insertSmileyImage(smiley) {
-            const editor = document.querySelector('.mce-content-body[contenteditable="true"]');
+            const editor = document.querySelector(editorSelector);
             if (!editor) return;
             editor.focus();
 
             const sel = window.getSelection();
+            const imgHTML = `<img src="${smiley.src}" alt="${smiley.code}" data-mce-src="${smiley.src}" style="vertical-align: middle;">`;
             if (!sel || !sel.rangeCount) {
-                // fallback: a végére szúrjuk
-                editor.insertAdjacentHTML('beforeend',
-                    `<img src="${smiley.src}" alt="${smiley.code}" data-mce-src="${smiley.src}" style="vertical-align: middle;">`
-                );
+                editor.insertAdjacentHTML('beforeend', imgHTML);
                 placeCaretAtEnd(editor);
                 return;
             }
 
-            const range = sel.getRangeAt(0);
-
-            // Ellenőrizzük, hogy a caret közvetlen közelében már ott van-e pont ugyanaz a kép
-            let refNode = range.startContainer;
-            if (refNode.nodeType === Node.TEXT_NODE) {
-                // Nézzük az előző testvért (ha van)
-                const prev = refNode.previousSibling;
-                if (prev && prev.nodeType === Node.ELEMENT_NODE && prev.tagName === 'IMG' && prev.getAttribute('src') === smiley.src) {
-                    return; // Már ott van ugyanaz a szmájli közvetlenül előtte
-                }
-            } else if (refNode.nodeType === Node.ELEMENT_NODE) {
-                // Ha elem a startContainer, nézzük az előtte lévő csomót
-                const idx = range.startOffset - 1;
-                if (idx >= 0 && refNode.childNodes[idx]) {
-                    const n = refNode.childNodes[idx];
-                    if (n.nodeType === Node.ELEMENT_NODE && n.tagName === 'IMG' && n.getAttribute('src') === smiley.src) {
-                        return;
-                    }
-                }
+            const { startContainer, startOffset } = sel.getRangeAt(0);
+            let previousNode;
+            if (startContainer.nodeType === Node.TEXT_NODE) {
+                previousNode = startContainer.previousSibling;
+            } else if (startContainer.nodeType === Node.ELEMENT_NODE) {
+                previousNode = startContainer.childNodes[startOffset - 1];
             }
 
-            // Beszúrás (TinyMCE kompatibilis)
-            const imgHTML = `<img src="${smiley.src}" alt="${smiley.code}" data-mce-src="${smiley.src}" style="vertical-align: middle;">`;
+            if (previousNode?.nodeType === Node.ELEMENT_NODE &&
+                previousNode.tagName === 'IMG' && previousNode.getAttribute('src') === smiley.src) return;
+
             insertHtmlIntoEditor(editor, imgHTML);
         }
 
@@ -10394,7 +10283,7 @@
 
         // --- Események csatolása az editorhoz (debounce-olva) ---
         function attachEditorEvents() {
-            const editor = document.querySelector('.mce-content-body[contenteditable="true"]');
+            const editor = document.querySelector(editorSelector);
             if (editor && !editor.dataset.smileyEventsAttached) {
                 let replaceDebounce;
                 editor.addEventListener('keyup', (e) => {
@@ -10409,15 +10298,10 @@
 
         // --- Extra szmájlisor befűzése az eredeti mellé ---
         function enhanceSmileyContainer(container) {
-            if (!container || container.dataset.phExtraSmiliesInjected) return;
+            if (container.dataset.phExtraSmiliesInjected) return;
 
             const extraRow = document.createElement('div');
-            extraRow.style.cssText = 'display: block; width: 100%; margin-top: 10px; padding-top: 5px; border-top: 1px dashed #aaa; clear: both;';
-
-            const label = document.createElement('div');
-            label.textContent = ''; // ha kell felirat, ide írd
-            label.style.cssText = 'font-size: 10px; color: var(--ph-ui-muted); margin-bottom: 4px;';
-            extraRow.appendChild(label);
+            extraRow.style.cssText = 'display: block; width: 100%; margin-top: 10px; padding-top: 9px; border-top: 1px dashed #aaa; clear: both;';
 
             EXTRA_SMILIES.forEach(smiley => {
                 extraRow.appendChild(createSmileyElement(smiley));
@@ -10425,7 +10309,6 @@
 
             container.appendChild(extraRow);
             container.dataset.phExtraSmiliesInjected = '1';
-            attachEditorEvents();
         }
 
         // --- Figyeljük, mikor jelenik meg az editor/smiley panel ---
@@ -10522,11 +10405,9 @@
             return Array.isArray(arr) ? arr : [];
         }
 
-        async function saveGallery(data) {
-            let arr = Array.isArray(data) ? data : [];
-            if (arr.length > MAX_ITEMS) arr = arr.slice(0, MAX_ITEMS);
-
-            storage.setItem(LS_KEY, JSON.stringify(arr));
+        async function saveGallery(items) {
+            const gallery = items.length > MAX_ITEMS ? items.slice(0, MAX_ITEMS) : items;
+            storage.setItem(LS_KEY, JSON.stringify(gallery));
         }
 
         async function addToGallery(item) {
@@ -10536,8 +10417,6 @@
             if (arr.some(x => x.url === item.url)) return;
 
             arr.unshift(item);
-            if (arr.length > MAX_ITEMS) arr.length = MAX_ITEMS;
-
             await saveGallery(arr);
         }
 
@@ -11992,10 +11871,9 @@
         }
 
         resetInactiveSidebarScroll();
-        const onBreakpointChange = () => resetInactiveSidebarScroll();
         for (const query of [tabletSidebarQuery, desktopSidebarQuery]) {
-            if (query.addEventListener) query.addEventListener('change', onBreakpointChange);
-            else if (query.addListener) query.addListener(onBreakpointChange);
+            if (query.addEventListener) query.addEventListener('change', resetInactiveSidebarScroll);
+            else if (query.addListener) query.addListener(resetInactiveSidebarScroll);
         }
     }
 
@@ -12034,9 +11912,8 @@
             return window.matchMedia('(prefers-reduced-motion: reduce)').matches
                 ? 'instant' : 'smooth';
         }
-        const currentMatch = window.location.pathname.match(/\/tema\/[^/]+\//);
-        if (!currentMatch) return;
-        const currentTopicId = currentMatch[0];
+        const currentTopicId = getTopicBasePath();
+        if (!currentTopicId) return;
 
         const rightSidebar = document.querySelector('#right.slotSingleColumn');
         const canScrollSidebar = savedSettings.stickySidebar
@@ -12095,7 +11972,7 @@
             }));
         }
 
-        let navPos  = loadNavPosition();
+        const navPos = loadNavPosition();
         let navSide = navPos.side;
         let isHidden = navPos.hidden;
 
@@ -12175,18 +12052,8 @@
             };
         }
 
-        function getCurrentRangeSize() {
-            if (!Number.isFinite(pageFirst) || !Number.isFinite(pageLast)) return null;
-            return pageLast - pageFirst + 1;
-        }
-
         function getPagerRangeCandidates() {
-            const links = Array.from(document.querySelectorAll(
-                'ul.navbar-nav.mr-sm-auto a[href*="/hsz_"], ' +
-                'ul.navbar-nav a[href*="/hsz_"], ' +
-                '.nav-pager .dropdown-menu a.dropdown-item[href*="/hsz_"], ' +
-                'a[href*="/hsz_"]'
-            ));
+            const links = Array.from(document.querySelectorAll('a[href*="/hsz_"]'));
 
             const seen = new Set();
 
@@ -12207,17 +12074,13 @@
                         first: range.first,
                         last: range.last,
                         size,
-                        active: a.classList.contains("active"),
                     };
                 })
                 .filter(Boolean);
         }
 
         function findContainingNormalPage(anchorMsgId) {
-            if (!Number.isFinite(pageFirst) || !Number.isFinite(pageLast)) return null;
-
-            const currentSize = getCurrentRangeSize();
-            if (!currentSize) return null;
+            if (!Number.isFinite(pageSize) || !pageSize) return null;
 
             const candidates = getPagerRangeCandidates()
                 .filter(x => {
@@ -12228,7 +12091,7 @@
                     if (x.first === pageFirst && x.last === pageLast) return false;
 
                     // Csak nagyobb tartomány érdekes.
-                    if (x.size <= currentSize) return false;
+                    if (x.size <= pageSize) return false;
 
                     return true;
                 })
