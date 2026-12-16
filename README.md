@@ -159,6 +159,7 @@ A **Kulcsok és szinkron** ablakban az **Összes kulcs törlése** gomb megerős
 | Funkció                              | Működés                                                                                                                                                                                                 |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **qBittorrent integráció**           | A torrentek közvetlenül elküldhetők a qBittorrent WebUI-nak a torrentlistából, a lenyíló panelből, a részletező oldalról és poszternézetből. A WebUI címe az infosáv **[qB URL]** linkjén állítható be. |
+| **Automatikus címkézés**             | A szkripttel a qBittorrenthez adott új torrentek automatikusan megkapják a beállított címkéket. A korábban hozzáadott torrentek címkéi változatlanok maradnak.                                          |
 | **Lista / poszter nézet**            | A torrentlista egy kattintással klasszikus lista- vagy kártyás poszternézetre váltható; a választott nézetet a script megjegyzi.                                                                        |
 | **Poszterkártyák**                   | A kártyákon megjelenhet a borító, kategória, minőség/formátum, IMDb értékelés, méret, seed/leech adatok és feltöltési idő, valamint letöltés-, könyvjelző-, qBittorrent- és „Láttam már” műveletek.     |
 | **Poszteres részletező ablak**       | Poszternézetben a borítóra vagy a címre kattintva a torrent natív lenyíló részletei felugró ablakban nyithatók meg, ahonnan a teljes részletező oldal új lapon is elérhető.                             |
@@ -174,9 +175,18 @@ A **Kulcsok és szinkron** ablakban az **Összes kulcs törlése** gomb megerős
 
 ### Beállítások
 
-Az nCore infosáv **Beállítások** hivatkozásán négy fül érhető el: **Általános** (modulok és kiemelési küszöbérték), **Látott filmek** (lista és törlés), **Letöltések** (qBittorrentnek elküldött torrentek), **Szinkronizáció** (Gist-kapcsolat és kézi szinkron).
+Az nCore infosáv **Beállítások** hivatkozására kattintva egy négyfüles ablak nyílik meg.
 
-A qBittorrent WebUI címe az infosáv **qB URL** hivatkozásán állítható be, például `http://127.0.0.1:8080`. A lista/poszter nézet és az IMDb-keresés külön modulkapcsoló nélkül használható; a választott torrentnézet megmarad.
+- **Általános** – modulok, qBittorrent-címkék és kiemelési küszöbérték
+- **Látott filmek** – lista és törlés
+- **Letöltések** – a qBittorrentnek elküldött torrentek
+- **Szinkronizáció** – Gist-kapcsolat és kézi szinkron
+
+A qBittorrent WebUI címe az infosáv **qB URL** hivatkozásán állítható be, például `http://127.0.0.1:8080`.
+
+A **Beállítások → Általános → Integrációk** részen kapcsold be a **qBittorrent integráció** opciót. A **Címkék** mezőbe írj egy címkét (pl. `nCore`) vagy többet vesszővel elválasztva (pl. `nCore, filmek`), majd kattints a **Mentés és újratöltés** gombra. A mező alapértelmezés szerint üres. Az automatikus címkézés kikapcsolásához töröld a mező tartalmát, majd mentsd a beállításokat.
+
+A lista/poszter nézet és az IMDb-keresés külön modulkapcsoló nélkül használható. A választott torrentnézet megmarad.
 
 ### Gist-szinkron
 
@@ -184,7 +194,7 @@ A **Szinkronizáció** fülön a GitHub-token és Gist ID szükséges, az alapé
 
 A Gist a `movies` (látott filmek, időbélyegek, állapotok) és `downloads` (elküldött torrentek) adatait szinkronizálja. A **Láttam már** és a **qBittorrent integráció** közül legalább egy bekapcsolt modul esetén automatikus szinkron is működik; a kézi szinkron ettől függetlenül elérhető. A jelölés visszavonása is szinkronizálódik.
 
-A qBittorrent URL és a modulbeállítások nem kerülnek a Gistbe. A token helyben marad. A PH Power Tools és az nCore Tools **külön Gist-fájlt** használjon.
+A szkript a címkéket a torrent hozzáadásakor elküldi a qBittorrentnek. A címkék, a WebUI címe, a modulbeállítások és a GitHub-token nem kerülnek a Gistbe. A PH Power Tools és az nCore Tools **külön Gist-fájlt** használjon.
 
 ---
 
