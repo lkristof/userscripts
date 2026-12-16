@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore – Tools
 // @namespace    https://github.com/lkristof/userscripts
-// @version      1.2.5
+// @version      1.2.6
 // @description  nCore segédscript: qBittorrent integráció, lista/poszter torrentnézet, linktisztítás, reklám- és köszönetrejtés, képbeágyazás, látott filmek és torrentkiemelés.
 // @icon         https://static.ncore.pro/styles/ncore.ico
 //
@@ -46,6 +46,7 @@
 
     const DEFAULT_SETTINGS = {
         qbittorrent: true,
+        qbTags: '',
         highlight: true,
         highlightMinPlus: 3,
         seen: true,
@@ -658,7 +659,7 @@
     const seenSync = createSeenSync();
 
     // -------------------------------------------------------------------------
-    // qBittorrent URL
+    // qBittorrent
     // -------------------------------------------------------------------------
 
     function normalizeBaseUrl(u) {
@@ -706,10 +707,14 @@
             return;
         }
 
+        const data = new URLSearchParams({ urls: dlUrl });
+        const tags = String(settings.qbTags || '').split(',').map(tag => tag.trim()).filter(Boolean);
+        if (tags.length) data.set('tags', [...new Set(tags)].join(','));
+
         GM_xmlhttpRequest({
             method: 'POST',
             url: qb + '/api/v2/torrents/add',
-            data: 'urls=' + encodeURIComponent(dlUrl),
+            data: data.toString(),
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             onload(resp) {
                 if (resp.status >= 200 && resp.status < 300) {
@@ -967,7 +972,7 @@
 
             .ncore-tools-setting-label { line-height: 16px; }
 
-            .ncore-tools-setting-number-row {
+            .ncore-tools-setting-field {
                 gap: 7px;
                 max-height: 40px;
                 overflow: hidden;
@@ -977,7 +982,7 @@
                 transition: max-height .18s ease, padding .18s ease, opacity .14s ease, border-color .18s ease;
             }
 
-            .ncore-tools-setting-number-row.is-collapsed {
+            .ncore-tools-setting-field.is-collapsed {
                 min-height: 0;
                 max-height: 0;
                 padding-top: 0;
@@ -987,12 +992,12 @@
                 pointer-events: none;
             }
 
-            .ncore-tools-setting-number-row .ncore-tools-setting-label {
+            .ncore-tools-setting-field .ncore-tools-setting-label {
                 flex: 1 1 auto;
             }
 
-            .ncore-tools-setting-number-input {
-                width: 54px;
+            .ncore-tools-setting-field input {
+                min-width: 0;
                 height: 23px;
                 padding: 2px 5px;
                 box-sizing: border-box;
@@ -1002,11 +1007,16 @@
                 background: #292a2e;
                 color: #cbCDD0;
                 font: 10px Verdana, Geneva, Arial, Helvetica, sans-serif;
+            }
+
+            .ncore-tools-setting-field input[type="number"] {
+                width: 54px;
                 text-align: center;
             }
 
-            .ncore-tools-setting-number-input:focus { border-color: #84bd00; }
-            .ncore-tools-setting-number-input:disabled { opacity: .45; cursor: not-allowed; }
+            .ncore-tools-setting-field input[type="text"] { width: 55%; }
+            .ncore-tools-setting-field input:focus { border-color: #84bd00; }
+            .ncore-tools-setting-field input:disabled { opacity: .45; cursor: not-allowed; }
 
             .ncore-tools-setting-number-suffix {
                 min-width: 10px;
@@ -1291,6 +1301,40 @@
         generalPanel.setAttribute('role', 'tabpanel');
         generalPanel.setAttribute('aria-labelledby', 'ncore-tools-tab-general');
 
+        function appendSettingField(group, checkbox, labelText, input) {
+            const row = document.createElement('label');
+            row.className = 'ncore-tools-setting-row ncore-tools-setting-field';
+
+            const label = document.createElement('span');
+            label.className = 'ncore-tools-setting-label';
+            label.textContent = labelText;
+
+            function updateVisibility() {
+                row.classList.toggle('is-collapsed', !checkbox.checked);
+                row.setAttribute('aria-hidden', String(!checkbox.checked));
+                input.disabled = !checkbox.checked;
+            }
+
+            checkbox.addEventListener('change', updateVisibility);
+            updateVisibility();
+            row.append(label, input);
+            group.appendChild(row);
+        }
+
+        const qbTagsInput = document.createElement('input');
+        qbTagsInput.type = 'text';
+        qbTagsInput.placeholder = 'pl. nCore, filmek';
+        qbTagsInput.value = settings.qbTags || '';
+        qbTagsInput.title = 'Az új torrentek automatikusan megkapják ezeket a címkéket. Több címkét vesszővel válassz el.';
+
+        const thresholdInput = document.createElement('input');
+        thresholdInput.type = 'number';
+        thresholdInput.min = '1';
+        thresholdInput.step = '1';
+        thresholdInput.value = String(getHighlightMinPlus());
+        thresholdInput.title = 'Legalább ennyi + jelölés szükséges a kiemeléshez';
+        thresholdInput.setAttribute('aria-label', 'Kiemelési küszöb, pluszjelek száma');
+
         for (const groupConfig of SETTING_GROUPS) {
             const group = document.createElement('div');
             group.className = 'ncore-tools-setting-group';
@@ -1318,37 +1362,10 @@
                 label.append(checkbox, text);
                 group.appendChild(label);
 
-                if (key === 'highlight') {
-                    const thresholdRow = document.createElement('label');
-                    thresholdRow.className = 'ncore-tools-setting-row ncore-tools-setting-number-row';
-
-                    const thresholdLabel = document.createElement('span');
-                    thresholdLabel.className = 'ncore-tools-setting-label';
-                    thresholdLabel.textContent = 'Kiemelési küszöb (+)';
-
-                    const thresholdInput = document.createElement('input');
-                    thresholdInput.type = 'number';
-                    thresholdInput.className = 'ncore-tools-setting-number-input';
-                    thresholdInput.dataset.settingNumberKey = 'highlightMinPlus';
-                    thresholdInput.min = '1';
-                    thresholdInput.step = '1';
-                    thresholdInput.value = String(getHighlightMinPlus());
-                    thresholdInput.title = 'Legalább ennyi + jelölés szükséges a kiemeléshez';
-                    thresholdInput.setAttribute('aria-label', 'Kiemelési küszöb, pluszjelek száma');
-
-                    function setThresholdExpanded(expanded) {
-                        thresholdRow.classList.toggle('is-collapsed', !expanded);
-                        thresholdRow.setAttribute('aria-hidden', expanded ? 'false' : 'true');
-                        thresholdInput.disabled = !expanded;
-                    }
-
-                    checkbox.addEventListener('change', () => {
-                        setThresholdExpanded(checkbox.checked);
-                    });
-
-                    thresholdRow.append(thresholdLabel, thresholdInput);
-                    setThresholdExpanded(checkbox.checked);
-                    group.appendChild(thresholdRow);
+                if (key === 'qbittorrent') {
+                    appendSettingField(group, checkbox, 'Címkék (vesszővel elválasztva)', qbTagsInput);
+                } else if (key === 'highlight') {
+                    appendSettingField(group, checkbox, 'Kiemelési küszöb (+)', thresholdInput);
                 }
             }
 
@@ -1577,11 +1594,8 @@
             form.querySelectorAll('input[data-setting-key]').forEach(input => {
                 next[input.dataset.settingKey] = input.checked;
             });
-            form.querySelectorAll('input[data-setting-number-key]').forEach(input => {
-                if (input.dataset.settingNumberKey === 'highlightMinPlus') {
-                    next.highlightMinPlus = normalizeHighlightMinPlus(input.value);
-                }
-            });
+            next.qbTags = qbTagsInput.value.trim();
+            next.highlightMinPlus = normalizeHighlightMinPlus(thresholdInput.value);
             await saveSeenSyncConfig({
                 gistToken: syncBox.querySelector('#ncore-tools-gist-token').value,
                 gistId: syncBox.querySelector('#ncore-tools-gist-id').value,
