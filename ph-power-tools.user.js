@@ -10371,6 +10371,9 @@
         }
 
         const MAX_ITEMS = 120;
+        const FREE_FILE_LIMIT_MB = 5;
+        const FREE_FILE_LIMIT_BYTES = FREE_FILE_LIMIT_MB * 1024 * 1024;
+        const FREE_FILE_WARNING = `A kép túl nagy az ingyenes csomaghoz (max. ${FREE_FILE_LIMIT_MB} MB). Tömörítsd a képet, vagy válassz kisebbet.`;
 
         // UI
         const GALLERY_MAX_HEIGHT_PX = 480;
@@ -10609,6 +10612,10 @@
                     color: var(--ph-ui-success); background: color-mix(in srgb, var(--ph-ui-success) 9%, var(--ph-ui-bg, #fff));
                     border-color: color-mix(in srgb, var(--ph-ui-success) 27%, var(--ph-ui-border, #ddd));
                 }
+                #ph-pt-kek-upload .ph-pt-kek-status[data-tone="warning"] {
+                    color: var(--ph-ui-warning); background: color-mix(in srgb, var(--ph-ui-warning) 9%, var(--ph-ui-bg, #fff));
+                    border-color: color-mix(in srgb, var(--ph-ui-warning) 27%, var(--ph-ui-border, #ddd));
+                }
                 #ph-pt-kek-upload .ph-pt-kek-status[data-tone="error"] {
                     color: var(--ph-ui-danger); background: color-mix(in srgb, var(--ph-ui-danger) 9%, var(--ph-ui-bg, #fff));
                     border-color: color-mix(in srgb, var(--ph-ui-danger) 28%, var(--ph-ui-border, #ddd));
@@ -10632,21 +10639,28 @@
                     background: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 13%, transparent);
                     font-weight: 750; font-size: 10.5px;
                 }
-                #ph-pt-kek-upload .ph-pt-kek-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+                #ph-pt-kek-upload .ph-pt-kek-tools { display: flex; flex-wrap: wrap; gap: 6px; }
                 #ph-pt-kek-upload .ph-pt-kek-tabs {
-                    display: flex; align-items: center; gap: 2px; padding: 3px;
-                    border: 1px solid var(--ph-ui-border, #ddd);
-                    border-radius: 8px; background: var(--ph-ui-soft, rgba(0,0,0,.045));
+                    display: flex; padding-inline: 3px; border-radius: 8px;
+                    background: var(--ph-ui-soft, rgba(0,0,0,.045));
+                    box-shadow: inset 0 0 0 1px var(--ph-ui-border, #ddd);
                 }
-                #ph-pt-kek-upload .ph-pt-kek-tab {
-                    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-                    min-height: 29px; padding: 5px 9px; border: 0; border-radius: 6px;
-                    background: transparent; color: var(--ph-ui-muted, #6b7280);
+                #ph-pt-kek-upload .ph-pt-kek-tools button {
+                    display: inline-flex; align-items: center; justify-content: center;
+                    min-height: 36px;
                     font-size: 11px; font-weight: 650; line-height: 1.2;
                 }
+                #ph-pt-kek-upload .ph-pt-kek-tab {
+                    gap: 5px; padding: 5px 10px; border: 0; border-radius: 6px;
+                    background: transparent; color: var(--ph-ui-muted, #6b7280);
+                }
                 #ph-pt-kek-upload .ph-pt-kek-tab[aria-pressed="true"] {
-                    background: var(--ph-ui-accent, #4f7fb2);
+                    position: relative; isolation: isolate;
                     color: var(--ph-ui-accent-fg, #fff);
+                }
+                #ph-pt-kek-upload .ph-pt-kek-tab[aria-pressed="true"]::before {
+                    content: ""; position: absolute; inset: 4px 1px; z-index: -1;
+                    border-radius: 6px; background: var(--ph-ui-accent, #4f7fb2);
                 }
                 #ph-pt-kek-upload .ph-pt-kek-sync-badge {
                     display: inline-flex; align-items: center; gap: 5px;
@@ -10664,12 +10678,10 @@
                     color: var(--ph-ui-accent-ink, #245d92);
                 }
                 #ph-pt-kek-upload .ph-pt-kek-toolbar-btn {
-                    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-                    min-height: 35px; padding: 6px 9px;
+                    gap: 6px; padding: 6px 9px;
                     border: 1px solid var(--ph-ui-border, #ddd); border-radius: 8px;
                     color: var(--ph-ui-fg, #202124);
                     background: var(--ph-ui-soft, rgba(0,0,0,.045));
-                    font-size: 11px; font-weight: 650;
                 }
                 #ph-pt-kek-upload .ph-pt-kek-toolbar-btn:hover { color: var(--ph-ui-accent-ink, #4f7fb2); border-color: var(--ph-ui-accent, #4f7fb2); }
                 #ph-pt-kek-upload .ph-pt-kek-toolbar-btn.ph-pt-kek-danger:hover {
@@ -10782,18 +10794,18 @@
                 @media (max-width: 520px) {
                     #ph-pt-kek-upload .ph-pt-kek-upload-row { grid-template-columns: minmax(0, 1fr); }
                     #ph-pt-kek-upload .ph-pt-kek-primary { width: 100%; min-height: 39px; }
-                    #ph-pt-kek-upload .ph-pt-kek-tools { width: 100%; justify-content: space-between; }
-                    #ph-pt-kek-upload .ph-pt-kek-tab { min-width: 37px; padding-inline: 7px; }
+                    #ph-pt-kek-upload .ph-pt-kek-tools button { width: 36px; min-width: 36px; padding: 0; }
                     #ph-pt-kek-upload .ph-pt-kek-tab-label,
                     #ph-pt-kek-upload .ph-pt-kek-toolbar-label { display: none; }
-                    #ph-pt-kek-upload .ph-pt-kek-toolbar-btn { width: 36px; min-width: 36px; min-height: 35px; padding: 0; }
-                    #ph-pt-kek-upload .ph-pt-kek-sync-badge { margin-left: auto; }
                     #ph-pt-kek-upload .ph-pt-kek-list-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px; padding: 6px; }
                     #ph-pt-kek-upload .ph-pt-kek-list-thumb { width: 44px; height: 44px; }
                     #ph-pt-kek-upload .ph-pt-kek-list-actions { gap: 2px; }
                     #ph-pt-kek-upload .ph-pt-kek-list-actions .ph-pt-kek-action-btn { width: 29px; height: 34px; }
                 }
                 @media (max-width: 360px) {
+                    #ph-pt-kek-upload .ph-pt-kek-gallery-head { gap: 4px; padding-inline: 6px; }
+                    #ph-pt-kek-upload .ph-pt-kek-gallery-heading,
+                    #ph-pt-kek-upload .ph-pt-kek-tools { gap: 4px; }
                     #ph-pt-kek-upload .ph-pt-kek-grid { gap: 5px; padding: 6px; }
                     #ph-pt-kek-upload .ph-pt-kek-actions { padding: 3px; gap: 2px; }
                     #ph-pt-kek-upload .ph-pt-kek-action-btn { height: 31px; }
@@ -10862,7 +10874,9 @@
             if (!Number.isFinite(size) || size < 0) return "";
             if (size < 1024) return `${Math.round(size)} B`;
             if (size < 1024 * 1024) return `${(size / 1024).toLocaleString("hu-HU", { maximumFractionDigits: 1 })} KB`;
-            return `${(size / (1024 * 1024)).toLocaleString("hu-HU", { maximumFractionDigits: 1 })} MB`;
+            const mb = (size / (1024 * 1024)).toLocaleString("hu-HU", { maximumFractionDigits: 1 });
+            if (size > FREE_FILE_LIMIT_BYTES && mb === String(FREE_FILE_LIMIT_MB)) return `${mb} MB felett`;
+            return `${mb} MB`;
         }
 
         function makeKekAction(item, action, icon, label) {
@@ -10992,6 +11006,14 @@
             return (wrapper && selectedKekFiles.get(wrapper)) || null;
         }
 
+        function selectKekFile(wrapper, file) {
+            selectedKekFiles.set(wrapper, file);
+            wrapper.querySelector("#ph-pt-kek-file").value = "";
+            refreshKekFileSelection(wrapper);
+            // A fizetős csomagok nagyobb képeket is engednek.
+            setStatus(wrapper, file.size > FREE_FILE_LIMIT_BYTES ? FREE_FILE_WARNING : "", "warning");
+        }
+
         function refreshKekFileSelection(wrapper) {
             if (!wrapper) return;
             const file = getKekSelectedFile(wrapper);
@@ -11003,7 +11025,7 @@
             if (label) { label.textContent = file ? file.name : "Kép kiválasztása"; label.title = file?.name || ""; }
             if (hint) hint.textContent = file
                 ? [formatKekFileSize(file.size), "Kattints a cseréhez"].filter(Boolean).join(" · ")
-                : "Kattints ide vagy húzz ide egy képet · max. 5 MB";
+                : `Kattints ide vagy húzz ide egy képet · ingyenesen max. ${FREE_FILE_LIMIT_MB} MB`;
             if (button) button.disabled = busy || !file;
             if (drop) { drop.classList.toggle("ph-pt-kek-busy", busy); drop.dataset.hasFile = file ? "true" : "false"; }
         }
@@ -11040,10 +11062,7 @@
                 const file = input.files?.[0];
                 if (!file) return; // Még nincs fájl, vagy a választást megszakították.
 
-                selectedKekFiles.set(wrapper, file);
-                input.value = "";
-                refreshKekFileSelection(wrapper);
-                setStatus(wrapper, "");
+                selectKekFile(wrapper, file);
             };
             for (const type of ["input", "change"]) {
                 window.addEventListener(type, rememberPickedFile, true);
@@ -11079,11 +11098,7 @@
                     setStatus(wrapper, "Húzz ide egy képfájlt a fájlkezelőből (például JPG, PNG vagy WebP).", "error");
                     return;
                 }
-                selectedKekFiles.set(wrapper, file);
-                const input = wrapper.querySelector("#ph-pt-kek-file");
-                if (input) input.value = "";
-                refreshKekFileSelection(wrapper);
-                setStatus(wrapper, "");
+                selectKekFile(wrapper, file);
             };
             for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
                 window.addEventListener(type, handleDrag, true);
@@ -11103,6 +11118,7 @@
             if (target.querySelector("#ph-pt-kek-upload")) return target.querySelector("#ph-pt-kek-upload");
 
             injectCssOnce();
+            const hasKey = hasKekKey();
             const wrapper = document.createElement("section");
             wrapper.id = "ph-pt-kek-upload";
             wrapper.dataset.activeTab = "grid";
@@ -11113,10 +11129,11 @@
                         <strong class="ph-pt-kek-title">kek.sh képfeltöltő</strong>
                         <span class="ph-pt-kek-subtitle">PH Power Tools · Képek feltöltése és beszúrása</span>
                     </div>
+                    ${hasKey ? '<span id="ph-pt-kek-sync-badge" class="ph-pt-kek-sync-badge"></span>' : ''}
                 </header>
             `;
 
-            if (!hasKekKey()) {
+            if (!hasKey) {
                 wrapper.insertAdjacentHTML("beforeend", `
                     <div class="ph-pt-kek-key-guide">
                         <p><strong>A képfeltöltéshez kek.sh API-kulcs szükséges.</strong></p>
@@ -11131,7 +11148,7 @@
                             Ingyenes csomag:
                             <b>5 GB</b> tárhely ·
                             <b>1000</b> kép ·
-                            <b>5 MB/kép</b>.
+                            <b>${FREE_FILE_LIMIT_MB} MB/kép</b>.
                             <a href="https://kek.sh/pricing"
                                target="_blank"
                                rel="noopener noreferrer">
@@ -11184,7 +11201,6 @@
                                     <span class="fas fa-list" aria-hidden="true"></span><span class="ph-pt-kek-tab-label">Lista</span>
                                 </button>
                             </div>
-                            <span id="ph-pt-kek-sync-badge" class="ph-pt-kek-sync-badge"></span>
                             ${ENABLE_GIST_SYNC ? `
                                 <button type="button" id="ph-pt-kek-sync-now" class="ph-pt-kek-toolbar-btn" title="Galéria szinkronizálása" aria-label="Galéria szinkronizálása">
                                     <span class="fas fa-sync-alt" aria-hidden="true"></span><span class="ph-pt-kek-toolbar-label">Szinkron</span>
@@ -11239,6 +11255,31 @@
 
         /* ================= UPLOAD ================= */
 
+        function getKekUploadError(res, json, file, url) {
+            // A kek.sh HTTP 200 mellett is küldhet hibát az "err" mezőben.
+            const error = json?.err || json?.error || json?.errors?.[0];
+            const httpOk = res.status >= 200 && res.status < 300;
+            if (httpOk && !error && json?.success !== false && url) return "";
+
+            const detail = [error?.message, json?.message, error, json?.detail, json, error?.code, json?.code]
+                .find(value => typeof value === "string" && value.trim())?.trim().slice(0, 250);
+            const code = error?.code ?? json?.code ?? json?.statusCode ?? json?.status;
+            const reason = [code, error, detail, json == null ? res.responseText?.slice(0, 250) : ""]
+                .filter(value => typeof value === "string").join("|").replace(/[\s_-]/g, "");
+            const tooLarge = res.status === 413 || Number(code) === 413
+                || /too(large|big)|filesize(limit|exceed)|limitfilesize|max(imum)?filesize/i.test(reason);
+
+            if (tooLarge) {
+                return file.size > FREE_FILE_LIMIT_BYTES ? FREE_FILE_WARNING
+                    : "A kek.sh szerint a kép túl nagy. Tömörítsd a képet, vagy válassz kisebbet.";
+            }
+            if (!httpOk) {
+                return `Feltöltési hiba (HTTP ${res.status}).${detail ? " " + detail : ""}`;
+            }
+            if (detail) return `A feltöltés sikertelen. ${detail}`;
+            return file.size > FREE_FILE_LIMIT_BYTES ? FREE_FILE_WARNING : "A kek.sh nem igazolta vissza a feltöltést.";
+        }
+
         function handleUpload(e) {
             applyGalleryResetIfNeeded();
             const wrapper = getWrapperFromEvent(e);
@@ -11274,18 +11315,11 @@
                     },
                     onload: async res => {
                         try {
-                            if (res.status < 200 || res.status >= 300) {
-                                setStatus(wrapper, `Feltöltési hiba (HTTP ${res.status}).`, "error");
-                                return;
-                            }
                             const json = safeJsonParse(res.responseText, null);
-                            if (!json) {
-                                setStatus(wrapper, "A szerver válasza nem érvényes JSON.", "error");
-                                return;
-                            }
                             const url = buildImageUrlFromApi(json);
-                            if (!url) {
-                                setStatus(wrapper, "A szerver válaszából hiányzik a kép URL-je.", "error");
+                            const uploadError = getKekUploadError(res, json, file, url);
+                            if (uploadError) {
+                                setStatus(wrapper, uploadError, "error");
                                 return;
                             }
 
