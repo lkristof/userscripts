@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Prohardver Fórum – Power Tools
 // @namespace    https://github.com/lkristof/userscripts
-// @version      2.5.4
+// @version      2.5.5
 // @description  PH Fórum extra funkciók, fejlécbe épített beállításokkal.
 // @icon         https://cdn.rios.hu/design/ph/logo-favicon.png
 //
@@ -145,6 +145,20 @@
     const CHANGELOG_SEEN_KEY = 'ph_power_tools_last_seen_changelog_version';
     const CHANGELOG = [
         {
+            version: '2.5.5',
+            title: '2026.12.16',
+            changes: [
+                '[ADDED] A kek.sh feltöltő már a kép kiválasztásakor vagy behúzásakor figyelmeztet, ha a fájl túllépi az ingyenes csomag 5 MB-os korlátját.',
+                '[ADDED] A „Kulcsok és szinkron” ablak megerősítést kér az összes mentett kulcs törlése előtt.',
+
+                '[CHANGED] Több menüpont neve és súgója pontosabb lett.',
+                '[CHANGED] A „Gist aktív” vagy „Helyi mentés” jelzés a kek.sh feltöltő fejlécébe került.',
+
+                '[FIXED] A súgóikonra koppintva már nem változik meg a beállítás. A súgót az Esc billentyűvel is bezárhatod.',
+                '[FIXED] A kek.sh feltöltő felismeri, ha a szerver túl nagynak találja a képet. Más hibáknál is megjeleníti a szerver által küldött hibaüzenetet.',
+            ]
+        },
+        {
             version: '2.5.4',
             title: '2026.12.14',
             changes: [
@@ -197,13 +211,13 @@
             group: 'appearance',
             defaultEnabled: true,
             label: "Hozzászólások színezése",
-            tooltip: "Saját / válasz / #akció + avatar fókusz. Színek a 🎨 menüben.",
+            tooltip: "Kiemeli a saját hozzászólásaidat, a neked érkező válaszokat és a #akció jelöléseket. Profilképre kattintva egy adott szerző hozzászólásait és a neki érkező válaszokat is kiemelheted.",
         },
         markNewPosts: {
             group: 'appearance',
             defaultEnabled: true,
-            label: "Új hozzászólás jelölése",
-            tooltip: "Az új hozzászólások fejléce kap egy kis jelölést.",
+            label: "Új hozzászólások jelölése",
+            tooltip: "Megjelöli az új hozzászólásokat. A lapozósávban az első olvasatlan hozzászóláshoz ugorhatsz.",
         },
         currentTopicHighlight: {
             group: 'appearance',
@@ -233,55 +247,55 @@
             group: 'appearance',
             defaultEnabled: true,
             label: "Thread nézet",
-            tooltip: "Reddit-szerű válaszfa folytonos, kiemelhető ágvonalakkal és összecsukható hozzászólásokkal. A Thread nézet gomb lenyíló menüjében minden ág összecsukható vagy kibontható.",
+            tooltip: "A hozzászólásokat válaszfa formájában jeleníti meg. A válaszágakat külön vagy egyszerre is összecsukhatod és kibonthatod.",
         },
         modernView: {
             group: 'appearance',
             defaultEnabled: true,
             label: "Modern nézet",
-            tooltip: "A hozzászólásokat a Thread nézet kártyás stílusában jeleníti meg, időrendi sorrendben, behúzások és válaszfa-vonalak nélkül. A hozzászóláslista feletti Modern nézet gombbal kapcsolható.",
+            tooltip: "A hozzászólásokat időrendi sorrendben, egysoros fejlécű, hézagmentesen illeszkedő kártyákon jeleníti meg.",
         },
         msgAnchorHighlight: {
             group: 'posts',
             defaultEnabled: true,
-            label: "Üzenet kiemelés",
-            tooltip: "Az URL-ben megadott #msg hozzászóláshoz görget és kiemeli azt. Színek a 🎨 menüben.",
+            label: "Hozzászólás kiemelése",
+            tooltip: "A hivatkozott hozzászóláshoz görget, és kiemeli a fejlécét. A fejlécet dupla kattintással is kijelölheted.",
         },
         messageChainPopup: {
             group: 'posts',
             defaultEnabled: true,
-            label: "Hozzászólás-lánc popup",
-            tooltip: "A Lánc gombbal felugró ablakban megtekintheted a hozzászólás előzményeit és válaszait.",
+            label: "Hozzászólás-lánc",
+            tooltip: "A Lánc gombbal megtekintheted a kiválasztott hozzászólás előzményeit és válaszágait, akár több fórumoldalról is.",
         },
         offHider: {
             group: 'posts',
             defaultEnabled: true,
             label: "OFF hozzászólások elrejtése",
-            tooltip: "OFF hozzászólások elrejtése/megjelenítése.",
+            tooltip: "Az OFF hozzászólásokat egyetlen kattintással elrejtheted és újra megjelenítheted.",
         },
         hideUsers: {
             group: 'posts',
             defaultEnabled: true,
             label: "Felhasználók elrejtése",
-            tooltip: "Megadhatod, mely felhasználók hozzászólásai legyenek elrejtve.",
+            tooltip: "Összecsukja a kiválasztott felhasználók hozzászólásait. Az elrejtett hozzászólásokat egyenként is megjelenítheted.",
         },
         linkRedirect: {
             group: 'navigation',
             defaultEnabled: false,
-            label: "Link átirányítás",
-            tooltip: "PH! lapcsalád linkjeit az aktuális oldalra irányítja.",
+            label: "Fórumlinkek átirányítása",
+            tooltip: "A PH! lapcsalád fórumhivatkozásait az éppen használt oldalhoz igazítja.",
         },
         keyboardNavigation: {
             group: 'navigation',
             defaultEnabled: false,
             label: "Billentyűzetes navigáció",
-            tooltip: "Billentyű navigáció a hozzászólások között\n← első\n→ utolsó\n↑ előző\n↓ következő\nshift + ↑ sorban előző\nshift + ↓ sorban következő\nR előzmény\nshift + R vissza az R-el bejárt útvonalon",
+            tooltip: "← / →  Első / utolsó hozzászólás\n↑ / ↓  Előző / következő hozzászólás\nShift + ↑ / ↓  Léptetés azonosító szerint\nR  Ugrás az előzményhez\nShift + R  Visszalépés az előzményből",
         },
         mobileScrollNav: {
             group: 'navigation',
             defaultEnabled: false,
             label: "Mobil navigációs panel",
-            tooltip: "Lebegő panel a hozzászólások közti lépkedéshez.",
+            tooltip: "Áthelyezhető, összecsukható panel a hozzászólások, előzmények és fórumoldalak közötti navigációhoz.",
         },
         smoothScrolling: {
             group: 'navigation',
@@ -292,20 +306,20 @@
         extraSmilies: {
             group: 'tools',
             defaultEnabled: true,
-            label: "Extra smiley-k",
-            tooltip: "Extra emojik/smiliek listája a szerkesztőben.",
+            label: "Extra hangulatjelek",
+            tooltip: "További hangulatjeleket tesz elérhetővé a fórum- és privátüzenet-szerkesztőben.",
         },
         kekShUploader: {
             group: 'tools',
             defaultEnabled: true,
             label: "kek.sh képfeltöltő",
-            tooltip: "kek.sh-ra képfeltöltés, API kulcs szükséges.",
+            tooltip: "Képek feltöltése, kezelése és beszúrása közvetlenül a szerkesztőből. Használatához kek.sh API-kulcs szükséges.",
         },
         giveawayAnswerChecker: {
             group: 'tools',
             defaultEnabled: true,
-            label: "Nyereményjáték válasz ellenőrző",
-            tooltip: "A játék lezárása után ellenőrzi a válaszaidat, ✅/❌ jelöli őket, és kiemeli a neved a nyerteslistában.",
+            label: "Nyereményjátékok válaszainak ellenőrzése",
+            tooltip: "A játék lezárása után ellenőrizheted a válaszaidat. A helyes és hibás válaszokat megjelöli, a nevedet pedig kiemeli a nyerteslistában.",
         },
     };
 
@@ -1296,34 +1310,79 @@
         });
     }
 
-    function bindTooltips(rootEl) {
-        let tooltip = document.getElementById('ph-pt-global-tooltip');
+    function bindTooltips(menu) {
+        const tooltip = document.createElement('div');
+        tooltip.id = 'ph-pt-global-tooltip';
+        tooltip.className = 'ph-pt-tooltip';
+        tooltip.lang = 'hu';
+        tooltip.setAttribute('role', 'tooltip');
+        tooltip.hidden = true;
+        document.body.appendChild(tooltip);
 
-        if (!tooltip) {
-            tooltip = document.createElement('div');
-            tooltip.id = 'ph-pt-global-tooltip';
-            tooltip.className = 'ph-pt-tooltip';
-            tooltip.lang = 'hu';
-            document.body.appendChild(tooltip);
+        let activeIcon = null;
+        function hide() {
+            if (!activeIcon) return;
+            activeIcon.setAttribute('aria-expanded', 'false');
+            activeIcon.removeAttribute('aria-describedby');
+            activeIcon = null;
+            tooltip.hidden = true;
+            tooltip.removeAttribute('data-pinned');
         }
 
-        rootEl.querySelectorAll('.ph-pt-tooltip-icon').forEach(icon => {
-            if (icon.dataset.phTtBound) return;
-            icon.dataset.phTtBound = '1';
+        function show(icon, pinned = false) {
+            hide();
+            activeIcon = icon;
+            tooltip.textContent = settingDefinitions[icon.dataset.helpKey].tooltip;
+            tooltip.toggleAttribute('data-pinned', pinned);
+            tooltip.hidden = false;
+            icon.setAttribute('aria-expanded', 'true');
+            icon.setAttribute('aria-describedby', tooltip.id);
 
-            icon.addEventListener('mouseenter', () => {
-                tooltip.textContent = icon.dataset.tooltip;
+            const rect = icon.getBoundingClientRect();
+            const menuRect = menu.getBoundingClientRect();
+            const { width, height } = tooltip.getBoundingClientRect();
+            const margin = 8;
+            const maxLeft = document.documentElement.clientWidth - width - margin;
+            const maxTop = window.innerHeight - height - margin;
+            let left = menuRect.right + margin;
+            let top = rect.top;
+            if (left > maxLeft) left = menuRect.left - width - margin;
+            if (left < margin) {
+                // Keskeny kijelzőn a súgó a gomb alatt vagy felett fér el.
+                left = menuRect.left + (menuRect.width - width) / 2;
+                top = rect.bottom + 4 <= maxTop ? rect.bottom + 4 : rect.top - height - 4;
+            }
+            tooltip.style.left = Math.max(margin, Math.min(left, maxLeft)) + 'px';
+            tooltip.style.top = Math.max(margin, Math.min(top, maxTop)) + 'px';
+        }
 
-                const rect = icon.getBoundingClientRect();
-                tooltip.style.left = (rect.right + 5) + 'px';
-                tooltip.style.top = rect.top + 'px';
-                tooltip.style.display = 'block';
+        menu.querySelectorAll('.ph-pt-tooltip-icon').forEach(icon => {
+            icon.addEventListener('pointerenter', e => {
+                if (e.pointerType === 'mouse' && !tooltip.hasAttribute('data-pinned')) show(icon);
             });
-
-            icon.addEventListener('mouseleave', () => {
-                tooltip.style.display = 'none';
+            icon.addEventListener('pointerleave', () => {
+                if (activeIcon === icon && !tooltip.hasAttribute('data-pinned')) hide();
+            });
+            icon.addEventListener('click', () => {
+                if (activeIcon === icon && tooltip.hasAttribute('data-pinned')) hide();
+                else show(icon, true);
+            });
+            icon.addEventListener('blur', () => {
+                if (activeIcon === icon) hide();
             });
         });
+        document.addEventListener('pointerdown', e => {
+            if (activeIcon && !activeIcon.contains(e.target)) hide();
+        }, true);
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape' || !activeIcon) return;
+            e.preventDefault();
+            e.stopPropagation();
+            hide();
+        }, true);
+        window.addEventListener('resize', hide);
+        menu.querySelector('.ph-pt-settings-accordion').addEventListener('scroll', hide);
+        return hide;
     }
 
     function insertSettingsDropdown(container) {
@@ -1362,8 +1421,8 @@
                             <button type="button"
                                     id="ph-pt-colors-open"
                                     class="ph-pt-icon-btn"
-                                    title="Hozzászólás színek"
-                                    aria-label="Hozzászólás színek">
+                                    title="Hozzászólások színei"
+                                    aria-label="Hozzászólások színei">
                                 <span class="fas fa-palette"></span>
                             </button>
                         ` : ``}
@@ -1395,24 +1454,28 @@
                                 <span>${group.label}</span>
                                 <i class="ph-pt-settings-accordion-arrow fas fa-chevron-down fa-fw"></i>
                             </button>
-                            <div class="ph-pt-settings-accordion-body ${group.defaultOpen ? 'ph-pt-settings-accordion-open' : ''}">
+                            <div class="ph-pt-settings-accordion-body ${group.defaultOpen ? 'ph-pt-settings-accordion-open' : ''}" ${group.defaultOpen ? '' : 'inert'}>
                                 <div class="ph-pt-settings-list">
                                     ${group.keys.map(key => `
-                                        <button type="button"
-                                                class="dropdown-item ph-pt-settings-row"
-                                                data-key="${key}"
-                                                data-active="${draftSettings[key] ? 'true' : 'false'}"
-                                                aria-pressed="${draftSettings[key] ? 'true' : 'false'}">
-                                            <span class="ph-pt-settings-copy">
-                                                <span class="ph-pt-settings-label">
-                                                    ${settingDefinitions[key].label}
-                                                    ${settingDefinitions[key].tooltip ? `<i class="fas fa-info-circle ph-pt-tooltip-icon" data-tooltip="${settingDefinitions[key].tooltip}"></i>` : ''}
+                                        <div class="ph-pt-settings-item">
+                                            <button type="button"
+                                                    class="dropdown-item ph-pt-settings-row"
+                                                    data-key="${key}"
+                                                    data-active="${draftSettings[key] ? 'true' : 'false'}"
+                                                    aria-pressed="${draftSettings[key] ? 'true' : 'false'}">
+                                                <span class="ph-pt-settings-label">${settingDefinitions[key].label}</span>
+                                                <span class="ph-pt-settings-toggle-state" aria-hidden="true">
+                                                    <span class="ph-pt-settings-switch-knob"></span>
                                                 </span>
-                                            </span>
-                                            <span class="ph-pt-settings-toggle-state" aria-hidden="true">
-                                                <span class="ph-pt-settings-switch-knob"></span>
-                                            </span>
-                                        </button>
+                                            </button>
+                                            ${settingDefinitions[key].tooltip ? `
+                                                <button type="button" class="ph-pt-tooltip-icon" data-help-key="${key}"
+                                                        aria-label="Súgó – ${settingDefinitions[key].label}"
+                                                        aria-expanded="false" aria-controls="ph-pt-global-tooltip">
+                                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                                </button>
+                                            ` : ''}
+                                        </div>
                                     `).join('')}
                                 </div>
                             </div>
@@ -1479,9 +1542,9 @@
 
                             <label class="ph-pt-field">
                                 <span class="ph-pt-field-label">
-                                    kek.sh API key
+                                    kek.sh API-kulcs
                                     <a href="https://kek.sh/settings/api" target="_blank" rel="noopener noreferrer"
-                                       class="ph-pt-field-help">API kulcs</a>
+                                       class="ph-pt-field-help">Kulcs igénylése</a>
                                 </span>
                                 <input id="ph-pt-secrets-kek-key" type="text" class="form-control form-control-sm ph-pt-field-input"
                                        placeholder="0123456789abcdef...">
@@ -1493,7 +1556,7 @@
                         <span id="ph-pt-secrets-status" class="ph-pt-dialog-status" aria-live="polite"></span>
                         <span class="ph-pt-dialog-note">Mentés után újratöltés történik.</span>
                         <div class="ph-pt-dialog-buttons">
-                            <button type="button" class="btn btn-sm btn-forum ph-pt-secondary-btn" id="ph-pt-secrets-clear">Törlés</button>
+                            <button type="button" class="btn btn-sm btn-forum ph-pt-secondary-btn" id="ph-pt-secrets-clear">Összes kulcs törlése</button>
                             <button type="button" class="btn btn-sm btn-forum btn-primary" id="ph-pt-secrets-save">
                                 Mentés
                             </button>
@@ -1600,7 +1663,7 @@
                         <div class="ph-pt-dialog-title-wrap">
                             <span class="ph-pt-dialog-mark"><span class="fas fa-palette"></span></span>
                             <span>
-                                <strong id="ph-pt-colors-title" class="ph-pt-dialog-title">Hozzászólás színek</strong>
+                                <strong id="ph-pt-colors-title" class="ph-pt-dialog-title">Hozzászólások színei</strong>
                                 <small class="ph-pt-dialog-subtitle">Világos és sötét téma kiemelései</small>
                             </span>
                         </div>
@@ -1683,7 +1746,7 @@
             ];
 
             const hashFields = [
-                { key: "hashHighlight", label: "Üzenet kiemelés" },
+                { key: "hashHighlight", label: settingDefinitions.msgAnchorHighlight.label },
             ];
 
             const enabledColorize = !!savedSettings.colorize;
@@ -2211,6 +2274,11 @@
         // törlés
         modal?.querySelector('#ph-pt-secrets-clear')?.addEventListener('click', async (e) => {
             e.preventDefault();
+            const confirmed = window.confirm(
+                "Törlöd a mentett GitHub-tokent, a Gist azonosítóját és fájlnevét, valamint a kek.sh API-kulcsot?\n\n" +
+                "A távoli Gist és a feltöltött képek megmaradnak."
+            );
+            if (!confirmed) return;
             await clearSecrets();
 
             const st = modal.querySelector('#ph-pt-secrets-status');
@@ -2218,12 +2286,10 @@
             setTimeout(() => location.reload(), 250);
         });
 
-        // Egyszerű custom tooltip (csak a mi dropdownunkon belül)
-        bindTooltips(li);
-
         const toggleBtn = li.querySelector('.ph-pt-settings-toggle');
         const applyBtn = li.querySelector('.ph-pt-settings-apply');
         const menu = li.querySelector('.dropdown-menu');
+        const hideTooltip = bindTooltips(menu);
 
         function resetAccordionHeights() {
             li.querySelectorAll('.ph-pt-settings-accordion-body').forEach(body => {
@@ -2248,6 +2314,7 @@
                     if (isOpen) {
                         applyAccordionHeights();
                     } else {
+                        hideTooltip();
                         resetAccordionHeights();
                     }
                 }
@@ -2310,6 +2377,7 @@
 
                 // close all
                 allBodies.forEach(b => {
+                    b.inert = true;
                     b.style.maxHeight = null;
                     b.classList.remove('ph-pt-settings-accordion-open');
                 });
@@ -2317,6 +2385,7 @@
 
                 // open clicked if it wasn't open
                 if (!isOpen) {
+                    body.inert = false;
                     body.classList.add('ph-pt-settings-accordion-open');
                     body.style.maxHeight = body.scrollHeight + "px";
                     header.setAttribute('aria-expanded', 'true');
@@ -2639,15 +2708,19 @@
             .ph-pt-settings-list {
                 padding: 3px 5px 5px;
             }
+            .ph-pt-settings-item {
+                position: relative;
+                margin: 1px 0;
+            }
             .ph-pt-settings-row.dropdown-item {
                 width: 100%;
                 min-height: 34px;
-                margin: 1px 0;
+                margin: 0;
                 padding: 5px 7px 5px 8px;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 10px;
+                gap: 40px;
                 border: 0;
                 border-radius: 7px;
                 color: var(--ph-menu-fg) !important;
@@ -2662,13 +2735,9 @@
                 background: var(--ph-menu-hover) !important;
                 outline: none;
             }
-            .ph-pt-settings-copy {
-                min-width: 0;
-                display: flex;
-                align-items: center;
-            }
             .ph-pt-settings-label {
                 min-width: 0;
+                overflow-wrap: anywhere;
                 font-size: 12.5px;
                 font-weight: 500;
                 line-height: 1.18;
@@ -3363,6 +3432,8 @@
                 hyphens: auto;
                 overflow-wrap: break-word;
                 position: fixed;
+                box-sizing: border-box;
+                width: max-content;
                 background: rgba(18, 20, 23, 0.94);
                 color: white;
                 padding: 7px 9px;
@@ -3372,15 +3443,28 @@
                 font-size: 12px;
                 line-height: 1.35;
                 z-index: 10060;
-                display: none;
                 pointer-events: none;
                 max-width: min(320px, calc(100vw - 24px));
             }
+            .ph-pt-tooltip[data-pinned] { pointer-events: auto; }
             .ph-pt-tooltip-icon {
-                margin-left: 5px;
+                position: absolute;
+                right: 42px;
+                top: 0;
+                height: 100%;
+                width: 32px;
+                padding: 0;
+                border: 0;
+                border-radius: 6px;
+                background: transparent;
                 color: var(--ph-menu-muted);
                 cursor: help;
-                font-size: 11px;
+                font-size: 13px;
+            }
+            .ph-pt-tooltip-icon[aria-expanded="true"],
+            .ph-pt-tooltip-icon:focus-visible {
+                color: var(--ph-menu-accent-text);
+                background: var(--ph-menu-accent-soft);
             }
 
             @media (max-width: 991.98px) {
@@ -3509,6 +3593,13 @@
                 .ph-pt-dialog-footer .btn {
                     min-width: 78px;
                     min-height: 30px;
+                }
+                #ph-pt-secrets-modal .ph-pt-dialog-footer {
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                }
+                #ph-pt-secrets-modal .ph-pt-dialog-note {
+                    flex-basis: 100%;
                 }
                 .ph-pt-hidden-users-dual-list-container {
                     grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
@@ -10371,6 +10462,9 @@
         }
 
         const MAX_ITEMS = 120;
+        const FREE_FILE_LIMIT_MB = 5;
+        const FREE_FILE_LIMIT_BYTES = FREE_FILE_LIMIT_MB * 1024 * 1024;
+        const FREE_FILE_WARNING = `A kép túl nagy az ingyenes csomaghoz (max. ${FREE_FILE_LIMIT_MB} MB). Tömörítsd a képet, vagy válassz kisebbet.`;
 
         // UI
         const GALLERY_MAX_HEIGHT_PX = 480;
@@ -10609,6 +10703,10 @@
                     color: var(--ph-ui-success); background: color-mix(in srgb, var(--ph-ui-success) 9%, var(--ph-ui-bg, #fff));
                     border-color: color-mix(in srgb, var(--ph-ui-success) 27%, var(--ph-ui-border, #ddd));
                 }
+                #ph-pt-kek-upload .ph-pt-kek-status[data-tone="warning"] {
+                    color: var(--ph-ui-warning); background: color-mix(in srgb, var(--ph-ui-warning) 9%, var(--ph-ui-bg, #fff));
+                    border-color: color-mix(in srgb, var(--ph-ui-warning) 27%, var(--ph-ui-border, #ddd));
+                }
                 #ph-pt-kek-upload .ph-pt-kek-status[data-tone="error"] {
                     color: var(--ph-ui-danger); background: color-mix(in srgb, var(--ph-ui-danger) 9%, var(--ph-ui-bg, #fff));
                     border-color: color-mix(in srgb, var(--ph-ui-danger) 28%, var(--ph-ui-border, #ddd));
@@ -10632,21 +10730,28 @@
                     background: color-mix(in srgb, var(--ph-ui-accent, #4f7fb2) 13%, transparent);
                     font-weight: 750; font-size: 10.5px;
                 }
-                #ph-pt-kek-upload .ph-pt-kek-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+                #ph-pt-kek-upload .ph-pt-kek-tools { display: flex; flex-wrap: wrap; gap: 6px; }
                 #ph-pt-kek-upload .ph-pt-kek-tabs {
-                    display: flex; align-items: center; gap: 2px; padding: 3px;
-                    border: 1px solid var(--ph-ui-border, #ddd);
-                    border-radius: 8px; background: var(--ph-ui-soft, rgba(0,0,0,.045));
+                    display: flex; padding-inline: 3px; border-radius: 8px;
+                    background: var(--ph-ui-soft, rgba(0,0,0,.045));
+                    box-shadow: inset 0 0 0 1px var(--ph-ui-border, #ddd);
                 }
-                #ph-pt-kek-upload .ph-pt-kek-tab {
-                    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-                    min-height: 29px; padding: 5px 9px; border: 0; border-radius: 6px;
-                    background: transparent; color: var(--ph-ui-muted, #6b7280);
+                #ph-pt-kek-upload .ph-pt-kek-tools button {
+                    display: inline-flex; align-items: center; justify-content: center;
+                    min-height: 36px;
                     font-size: 11px; font-weight: 650; line-height: 1.2;
                 }
+                #ph-pt-kek-upload .ph-pt-kek-tab {
+                    gap: 5px; padding: 5px 10px; border: 0; border-radius: 6px;
+                    background: transparent; color: var(--ph-ui-muted, #6b7280);
+                }
                 #ph-pt-kek-upload .ph-pt-kek-tab[aria-pressed="true"] {
-                    background: var(--ph-ui-accent, #4f7fb2);
+                    position: relative; isolation: isolate;
                     color: var(--ph-ui-accent-fg, #fff);
+                }
+                #ph-pt-kek-upload .ph-pt-kek-tab[aria-pressed="true"]::before {
+                    content: ""; position: absolute; inset: 4px 1px; z-index: -1;
+                    border-radius: 6px; background: var(--ph-ui-accent, #4f7fb2);
                 }
                 #ph-pt-kek-upload .ph-pt-kek-sync-badge {
                     display: inline-flex; align-items: center; gap: 5px;
@@ -10664,12 +10769,10 @@
                     color: var(--ph-ui-accent-ink, #245d92);
                 }
                 #ph-pt-kek-upload .ph-pt-kek-toolbar-btn {
-                    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-                    min-height: 35px; padding: 6px 9px;
+                    gap: 6px; padding: 6px 9px;
                     border: 1px solid var(--ph-ui-border, #ddd); border-radius: 8px;
                     color: var(--ph-ui-fg, #202124);
                     background: var(--ph-ui-soft, rgba(0,0,0,.045));
-                    font-size: 11px; font-weight: 650;
                 }
                 #ph-pt-kek-upload .ph-pt-kek-toolbar-btn:hover { color: var(--ph-ui-accent-ink, #4f7fb2); border-color: var(--ph-ui-accent, #4f7fb2); }
                 #ph-pt-kek-upload .ph-pt-kek-toolbar-btn.ph-pt-kek-danger:hover {
@@ -10782,18 +10885,18 @@
                 @media (max-width: 520px) {
                     #ph-pt-kek-upload .ph-pt-kek-upload-row { grid-template-columns: minmax(0, 1fr); }
                     #ph-pt-kek-upload .ph-pt-kek-primary { width: 100%; min-height: 39px; }
-                    #ph-pt-kek-upload .ph-pt-kek-tools { width: 100%; justify-content: space-between; }
-                    #ph-pt-kek-upload .ph-pt-kek-tab { min-width: 37px; padding-inline: 7px; }
+                    #ph-pt-kek-upload .ph-pt-kek-tools button { width: 36px; min-width: 36px; padding: 0; }
                     #ph-pt-kek-upload .ph-pt-kek-tab-label,
                     #ph-pt-kek-upload .ph-pt-kek-toolbar-label { display: none; }
-                    #ph-pt-kek-upload .ph-pt-kek-toolbar-btn { width: 36px; min-width: 36px; min-height: 35px; padding: 0; }
-                    #ph-pt-kek-upload .ph-pt-kek-sync-badge { margin-left: auto; }
                     #ph-pt-kek-upload .ph-pt-kek-list-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px; padding: 6px; }
                     #ph-pt-kek-upload .ph-pt-kek-list-thumb { width: 44px; height: 44px; }
                     #ph-pt-kek-upload .ph-pt-kek-list-actions { gap: 2px; }
                     #ph-pt-kek-upload .ph-pt-kek-list-actions .ph-pt-kek-action-btn { width: 29px; height: 34px; }
                 }
                 @media (max-width: 360px) {
+                    #ph-pt-kek-upload .ph-pt-kek-gallery-head { gap: 4px; padding-inline: 6px; }
+                    #ph-pt-kek-upload .ph-pt-kek-gallery-heading,
+                    #ph-pt-kek-upload .ph-pt-kek-tools { gap: 4px; }
                     #ph-pt-kek-upload .ph-pt-kek-grid { gap: 5px; padding: 6px; }
                     #ph-pt-kek-upload .ph-pt-kek-actions { padding: 3px; gap: 2px; }
                     #ph-pt-kek-upload .ph-pt-kek-action-btn { height: 31px; }
@@ -10862,7 +10965,9 @@
             if (!Number.isFinite(size) || size < 0) return "";
             if (size < 1024) return `${Math.round(size)} B`;
             if (size < 1024 * 1024) return `${(size / 1024).toLocaleString("hu-HU", { maximumFractionDigits: 1 })} KB`;
-            return `${(size / (1024 * 1024)).toLocaleString("hu-HU", { maximumFractionDigits: 1 })} MB`;
+            const mb = (size / (1024 * 1024)).toLocaleString("hu-HU", { maximumFractionDigits: 1 });
+            if (size > FREE_FILE_LIMIT_BYTES && mb === String(FREE_FILE_LIMIT_MB)) return `${mb} MB felett`;
+            return `${mb} MB`;
         }
 
         function makeKekAction(item, action, icon, label) {
@@ -10992,6 +11097,14 @@
             return (wrapper && selectedKekFiles.get(wrapper)) || null;
         }
 
+        function selectKekFile(wrapper, file) {
+            selectedKekFiles.set(wrapper, file);
+            wrapper.querySelector("#ph-pt-kek-file").value = "";
+            refreshKekFileSelection(wrapper);
+            // A fizetős csomagok nagyobb képeket is engednek.
+            setStatus(wrapper, file.size > FREE_FILE_LIMIT_BYTES ? FREE_FILE_WARNING : "", "warning");
+        }
+
         function refreshKekFileSelection(wrapper) {
             if (!wrapper) return;
             const file = getKekSelectedFile(wrapper);
@@ -11003,7 +11116,7 @@
             if (label) { label.textContent = file ? file.name : "Kép kiválasztása"; label.title = file?.name || ""; }
             if (hint) hint.textContent = file
                 ? [formatKekFileSize(file.size), "Kattints a cseréhez"].filter(Boolean).join(" · ")
-                : "Kattints ide vagy húzz ide egy képet · max. 5 MB";
+                : `Kattints ide vagy húzz ide egy képet · ingyenesen max. ${FREE_FILE_LIMIT_MB} MB`;
             if (button) button.disabled = busy || !file;
             if (drop) { drop.classList.toggle("ph-pt-kek-busy", busy); drop.dataset.hasFile = file ? "true" : "false"; }
         }
@@ -11040,10 +11153,7 @@
                 const file = input.files?.[0];
                 if (!file) return; // Még nincs fájl, vagy a választást megszakították.
 
-                selectedKekFiles.set(wrapper, file);
-                input.value = "";
-                refreshKekFileSelection(wrapper);
-                setStatus(wrapper, "");
+                selectKekFile(wrapper, file);
             };
             for (const type of ["input", "change"]) {
                 window.addEventListener(type, rememberPickedFile, true);
@@ -11079,11 +11189,7 @@
                     setStatus(wrapper, "Húzz ide egy képfájlt a fájlkezelőből (például JPG, PNG vagy WebP).", "error");
                     return;
                 }
-                selectedKekFiles.set(wrapper, file);
-                const input = wrapper.querySelector("#ph-pt-kek-file");
-                if (input) input.value = "";
-                refreshKekFileSelection(wrapper);
-                setStatus(wrapper, "");
+                selectKekFile(wrapper, file);
             };
             for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
                 window.addEventListener(type, handleDrag, true);
@@ -11103,6 +11209,7 @@
             if (target.querySelector("#ph-pt-kek-upload")) return target.querySelector("#ph-pt-kek-upload");
 
             injectCssOnce();
+            const hasKey = hasKekKey();
             const wrapper = document.createElement("section");
             wrapper.id = "ph-pt-kek-upload";
             wrapper.dataset.activeTab = "grid";
@@ -11113,10 +11220,11 @@
                         <strong class="ph-pt-kek-title">kek.sh képfeltöltő</strong>
                         <span class="ph-pt-kek-subtitle">PH Power Tools · Képek feltöltése és beszúrása</span>
                     </div>
+                    ${hasKey ? '<span id="ph-pt-kek-sync-badge" class="ph-pt-kek-sync-badge"></span>' : ''}
                 </header>
             `;
 
-            if (!hasKekKey()) {
+            if (!hasKey) {
                 wrapper.insertAdjacentHTML("beforeend", `
                     <div class="ph-pt-kek-key-guide">
                         <p><strong>A képfeltöltéshez kek.sh API-kulcs szükséges.</strong></p>
@@ -11131,7 +11239,7 @@
                             Ingyenes csomag:
                             <b>5 GB</b> tárhely ·
                             <b>1000</b> kép ·
-                            <b>5 MB/kép</b>.
+                            <b>${FREE_FILE_LIMIT_MB} MB/kép</b>.
                             <a href="https://kek.sh/pricing"
                                target="_blank"
                                rel="noopener noreferrer">
@@ -11184,7 +11292,6 @@
                                     <span class="fas fa-list" aria-hidden="true"></span><span class="ph-pt-kek-tab-label">Lista</span>
                                 </button>
                             </div>
-                            <span id="ph-pt-kek-sync-badge" class="ph-pt-kek-sync-badge"></span>
                             ${ENABLE_GIST_SYNC ? `
                                 <button type="button" id="ph-pt-kek-sync-now" class="ph-pt-kek-toolbar-btn" title="Galéria szinkronizálása" aria-label="Galéria szinkronizálása">
                                     <span class="fas fa-sync-alt" aria-hidden="true"></span><span class="ph-pt-kek-toolbar-label">Szinkron</span>
@@ -11239,6 +11346,31 @@
 
         /* ================= UPLOAD ================= */
 
+        function getKekUploadError(res, json, file, url) {
+            // A kek.sh HTTP 200 mellett is küldhet hibát az "err" mezőben.
+            const error = json?.err || json?.error || json?.errors?.[0];
+            const httpOk = res.status >= 200 && res.status < 300;
+            if (httpOk && !error && json?.success !== false && url) return "";
+
+            const detail = [error?.message, json?.message, error, json?.detail, json, error?.code, json?.code]
+                .find(value => typeof value === "string" && value.trim())?.trim().slice(0, 250);
+            const code = error?.code ?? json?.code ?? json?.statusCode ?? json?.status;
+            const reason = [code, error, detail, json == null ? res.responseText?.slice(0, 250) : ""]
+                .filter(value => typeof value === "string").join("|").replace(/[\s_-]/g, "");
+            const tooLarge = res.status === 413 || Number(code) === 413
+                || /too(large|big)|filesize(limit|exceed)|limitfilesize|max(imum)?filesize/i.test(reason);
+
+            if (tooLarge) {
+                return file.size > FREE_FILE_LIMIT_BYTES ? FREE_FILE_WARNING
+                    : "A kek.sh szerint a kép túl nagy. Tömörítsd a képet, vagy válassz kisebbet.";
+            }
+            if (!httpOk) {
+                return `Feltöltési hiba (HTTP ${res.status}).${detail ? " " + detail : ""}`;
+            }
+            if (detail) return `A feltöltés sikertelen. ${detail}`;
+            return file.size > FREE_FILE_LIMIT_BYTES ? FREE_FILE_WARNING : "A kek.sh nem igazolta vissza a feltöltést.";
+        }
+
         function handleUpload(e) {
             applyGalleryResetIfNeeded();
             const wrapper = getWrapperFromEvent(e);
@@ -11274,18 +11406,11 @@
                     },
                     onload: async res => {
                         try {
-                            if (res.status < 200 || res.status >= 300) {
-                                setStatus(wrapper, `Feltöltési hiba (HTTP ${res.status}).`, "error");
-                                return;
-                            }
                             const json = safeJsonParse(res.responseText, null);
-                            if (!json) {
-                                setStatus(wrapper, "A szerver válasza nem érvényes JSON.", "error");
-                                return;
-                            }
                             const url = buildImageUrlFromApi(json);
-                            if (!url) {
-                                setStatus(wrapper, "A szerver válaszából hiányzik a kép URL-je.", "error");
+                            const uploadError = getKekUploadError(res, json, file, url);
+                            if (uploadError) {
+                                setStatus(wrapper, uploadError, "error");
                                 return;
                             }
 
