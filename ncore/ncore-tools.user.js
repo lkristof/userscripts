@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         nCore – Tools
 // @namespace    https://github.com/lkristof/userscripts
-// @version      1.2.6
+// @version      1.2.7
 // @description  nCore segédscript: qBittorrent integráció, lista/poszter torrentnézet, linktisztítás, reklám- és köszönetrejtés, képbeágyazás, látott filmek és torrentkiemelés.
 // @icon         https://static.ncore.pro/styles/ncore.ico
 //
@@ -663,43 +663,27 @@
     // -------------------------------------------------------------------------
 
     function normalizeBaseUrl(u) {
-        if (!u) return '';
-        u = String(u).trim();
-        if (u && !/^https?:\/\//i.test(u)) u = 'http://' + u;
-        return u.replace(/\/+$/, '');
+        const value = String(u || '').trim();
+        if (!value || /^(?:\/|https?:(?!\/\/))/i.test(value)) return '';
+        try {
+            const url = new URL(value.includes('://') ? value : 'http://' + value);
+            if (!['http:', 'https:'].includes(url.protocol)) return '';
+            url.search = '';
+            url.hash = '';
+            return url.href.replace(/\/+$/, '');
+        } catch {
+            return '';
+        }
     }
 
     async function getQBUrl() {
         return normalizeBaseUrl(await gmGet(GM_KEY_QB_URL, ''));
     }
 
-    async function setQBUrl(u) {
-        const norm = normalizeBaseUrl(u);
-        if (norm) await gmSet(GM_KEY_QB_URL, norm);
-        else await gmDel(GM_KEY_QB_URL);
-        return norm;
-    }
-
-    async function promptForQBUrl() {
-        const current = await getQBUrl();
-        const input = window.prompt(
-            'qBittorrent WebUI URL (pl. http://127.0.0.1:8080)',
-            current || 'http://127.0.0.1:8080'
-        );
-        if (input === null) return null;
-
-        const saved = await setQBUrl(input);
-        showToast(saved ? 'qBittorrent URL elmentve: ' + saved : 'qBittorrent URL törölve.', saved ? 'success' : 'error');
-        await refreshInfosavQBLinkState();
-        return saved;
-    }
-
     async function sendToQB(dlUrl, downloadInfo = {}) {
-        let qb = await getQBUrl();
+        const qb = await getQBUrl();
         if (!qb) {
-            showToast('Nincs beállítva qBittorrent URL. Beállítás…', 'error');
-            qb = await promptForQBUrl();
-            if (!qb) return;
+            return openSettingsModal({ focusQBUrl: true });
         }
 
         if (typeof GM_xmlhttpRequest !== 'function') {
@@ -735,6 +719,7 @@
     // Beállítások modal
     // -------------------------------------------------------------------------
 
+    const SETTINGS_TITLE = 'nCore Tools - beállítások';
     const SETTING_GROUPS = [
         {
             title: 'Integrációk',
@@ -793,7 +778,8 @@
 
             #ncore-tools-settings-panel {
                 width: min(500px, 94vw);
-                overflow: hidden;
+                max-height: 100%;
+                overflow-y: auto;
                 background: #222326;
                 border: 1px solid #35363a;
                 border-top: 2px solid #84bd00;
@@ -1234,9 +1220,9 @@
         document.head.appendChild(style);
     }
 
-    async function openSettingsModal() {
+    async function openSettingsModal({ focusQBUrl = false } = {}) {
         closeSettingsModal();
-        const syncConfig = await loadSeenSyncConfig();
+        const [syncConfig, qbUrl] = await Promise.all([loadSeenSyncConfig(), getQBUrl()]);
         ensureSettingsModalStyle();
 
         const overlay = document.createElement('div');
@@ -1253,11 +1239,13 @@
 
         const title = document.createElement('h2');
         title.id = 'ncore-tools-settings-title';
-        title.textContent = 'nCore – Tools beállítások';
+        title.textContent = SETTINGS_TITLE;
 
         const subtitle = document.createElement('div');
         subtitle.id = 'ncore-tools-settings-subtitle';
-        subtitle.textContent = 'Funkciók és szinkronizáció beállítása';
+        subtitle.textContent = focusQBUrl
+            ? 'Add meg a qBittorrent WebUI címét, majd mentés után próbáld újra a küldést.'
+            : 'Funkciók és szinkronizáció beállítása';
 
         const close = document.createElement('button');
         close.id = 'ncore-tools-settings-close';
@@ -1321,6 +1309,14 @@
             group.appendChild(row);
         }
 
+        const qbUrlInput = document.createElement('input');
+        qbUrlInput.type = 'text';
+        qbUrlInput.inputMode = 'url';
+        qbUrlInput.autocomplete = 'off';
+        qbUrlInput.spellcheck = false;
+        qbUrlInput.placeholder = 'http://127.0.0.1:8080';
+        qbUrlInput.value = qbUrl;
+
         const qbTagsInput = document.createElement('input');
         qbTagsInput.type = 'text';
         qbTagsInput.placeholder = 'pl. nCore, filmek';
@@ -1363,6 +1359,7 @@
                 group.appendChild(label);
 
                 if (key === 'qbittorrent') {
+                    appendSettingField(group, checkbox, 'qBittorrent WebUI URL', qbUrlInput);
                     appendSettingField(group, checkbox, 'Címkék (vesszővel elválasztva)', qbTagsInput);
                 } else if (key === 'highlight') {
                     appendSettingField(group, checkbox, 'Kiemelési küszöb (+)', thresholdInput);
@@ -1596,13 +1593,28 @@
             });
             next.qbTags = qbTagsInput.value.trim();
             next.highlightMinPlus = normalizeHighlightMinPlus(thresholdInput.value);
+            const enteredUrl = qbUrlInput.value.trim();
+            if (next.qbittorrent && enteredUrl !== qbUrl) {
+                const url = normalizeBaseUrl(enteredUrl);
+                if (enteredUrl && !url) {
+                    selectTab('general');
+                    qbUrlInput.focus();
+                    showToast('Adj meg érvényes HTTP vagy HTTPS címet a qBittorrent WebUI-hoz.', 'error');
+                    return;
+                }
+                if (url) await gmSet(GM_KEY_QB_URL, url);
+                else await gmDel(GM_KEY_QB_URL);
+            }
             await saveSeenSyncConfig({
                 gistToken: syncBox.querySelector('#ncore-tools-gist-token').value,
                 gistId: syncBox.querySelector('#ncore-tools-gist-id').value,
                 gistFilename: syncBox.querySelector('#ncore-tools-gist-filename').value,
             });
             await saveSettings(next);
-            location.reload();
+            closeSettingsModal();
+            const duration = 1800;
+            showToast('Az nCore Tools beállításai mentve.', 'success', duration);
+            setTimeout(() => location.reload(), duration);
         });
 
         buttons.append(cancel, save);
@@ -1619,48 +1631,17 @@
             if (e.key === 'Escape') closeSettingsModal();
         };
         document.addEventListener('keydown', settingsKeydownHandler);
-        close.focus();
+        if (focusQBUrl) qbUrlInput.focus();
+        else close.focus();
     }
 
     // -------------------------------------------------------------------------
-    // Infosáv: [qB URL] [Beállítások]
+    // Infosáv: [nCore Tools]
     // -------------------------------------------------------------------------
 
-    async function refreshInfosavQBLinkState() {
-        const a = document.querySelector('#qb-url-link');
-        if (!a) return;
-
-        const qb = await getQBUrl();
-        if (qb) {
-            a.style.color = '#2ecc71';
-            a.title = 'Beállítva: ' + qb + '\nKatt: módosítás';
-        } else {
-            a.style.color = '#e74c3c';
-            a.title = 'Nincs beállítva qB URL\nKatt: beállítás';
-        }
-    }
-
-    function createBracketLink(id, text, title, onClick) {
-        const wrapper = document.createElement('span');
-        wrapper.appendChild(document.createTextNode(' ['));
-
-        const a = document.createElement('a');
-        a.id = id;
-        a.href = 'javascript:void(0)';
-        a.textContent = text;
-        a.title = title;
-        a.style.textDecoration = 'none';
-        a.style.fontWeight = 'normal';
-        a.addEventListener('click', onClick);
-
-        wrapper.appendChild(a);
-        wrapper.appendChild(document.createTextNode(']'));
-        return wrapper;
-    }
-
-    async function ensureInfosavLinks() {
+    function ensureInfosavSettingsLink() {
         const infosavAdatok = document.querySelector('#infosav_adatok');
-        if (!infosavAdatok) return;
+        if (!infosavAdatok || infosavAdatok.querySelector('#ncore-tools-settings-link')) return;
 
         function findPremiumInsertAfter() {
             const premium = infosavAdatok.querySelector('a.premium[href*="/shop"]');
@@ -1673,58 +1654,20 @@
             return node || premium;
         }
 
-        function insertAfter(node, afterNode) {
-            const space = document.createTextNode(' ');
+        const link = document.createElement('a');
+        link.id = 'ncore-tools-settings-link';
+        link.href = 'javascript:void(0)';
+        link.textContent = 'nCore Tools';
+        link.title = SETTINGS_TITLE;
+        link.style.textDecoration = 'none';
+        link.style.fontWeight = 'normal';
+        link.addEventListener('click', () => openSettingsModal());
 
-            if (afterNode && afterNode.parentNode === infosavAdatok) {
-                infosavAdatok.insertBefore(space, afterNode.nextSibling);
-                infosavAdatok.insertBefore(node, space.nextSibling);
-            } else {
-                infosavAdatok.appendChild(space);
-                infosavAdatok.appendChild(node);
-            }
-        }
-
-        let qbLink = document.querySelector('#qb-url-link');
-        let settingsLink = document.querySelector('#ncore-tools-settings-link');
-
-        if (settings.qbittorrent && !qbLink) {
-            const qbWrapper = createBracketLink(
-                'qb-url-link',
-                'qB URL',
-                'qBittorrent WebUI URL beállítása',
-                promptForQBUrl
-            );
-
-            if (settingsLink?.parentNode?.parentNode === infosavAdatok) {
-                const settingsWrapper = settingsLink.parentNode;
-                infosavAdatok.insertBefore(qbWrapper, settingsWrapper);
-                infosavAdatok.insertBefore(document.createTextNode(' '), settingsWrapper);
-            } else {
-                insertAfter(qbWrapper, findPremiumInsertAfter());
-            }
-
-            qbLink = document.querySelector('#qb-url-link');
-        }
-
-        if (!settingsLink) {
-            const settingsWrapper = createBracketLink(
-                'ncore-tools-settings-link',
-                'Beállítások',
-                'nCore – Tools funkciók be/ki kapcsolása',
-                openSettingsModal
-            );
-
-            const qbWrapper = qbLink?.parentNode;
-            insertAfter(
-                settingsWrapper,
-                qbWrapper?.parentNode === infosavAdatok ? qbWrapper : findPremiumInsertAfter()
-            );
-
-            settingsLink = document.querySelector('#ncore-tools-settings-link');
-        }
-
-        if (settings.qbittorrent) await refreshInfosavQBLinkState();
+        const wrapper = document.createElement('span');
+        wrapper.append(' [', link, '] ');
+        const afterNode = findPremiumInsertAfter();
+        if (afterNode?.parentNode === infosavAdatok) afterNode.after(wrapper);
+        else infosavAdatok.appendChild(wrapper);
     }
 
     // -------------------------------------------------------------------------
@@ -3243,7 +3186,7 @@
             });
             document.addEventListener('keydown', event => {
                 if (event.key !== 'Escape' || !posterModalState) return;
-                if (isFancyBoxActive()) return;
+                if (isFancyBoxActive() || document.getElementById('ncore-tools-settings-overlay')) return;
                 closeActivePosterModal(true);
             }, true);
 
@@ -3967,11 +3910,11 @@
     if (settings.noThanks) initNoThanks();
     if (settings.dedereferer) initDedereferer();
 
-    ensureInfosavLinks();
+    ensureInfosavSettingsLink();
 
     const infosav = document.querySelector('#infosav');
     if (infosav) {
-        new MutationObserver(() => ensureInfosavLinks())
+        new MutationObserver(ensureInfosavSettingsLink)
             .observe(infosav, { childList: true, subtree: true });
     }
 })();
