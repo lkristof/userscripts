@@ -158,7 +158,7 @@ A **Kulcsok és szinkron** ablakban az **Összes kulcs törlése** gomb megerős
 
 | Funkció                              | Működés                                                                                                                                                                                                 |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **qBittorrent integráció**           | A torrentek közvetlenül elküldhetők a qBittorrent WebUI-nak a torrentlistából, a lenyíló panelből, a részletező oldalról és poszternézetből. A WebUI címe az infosáv **[qB URL]** linkjén állítható be. |
+| **qBittorrent integráció**           | A torrenteket a torrentlistából, a lenyíló panelből, a részletező oldalról és poszternézetből is elküldheted a qBittorrentnek. A WebUI címét az **Általános** fülön adhatod meg.                        |
 | **Automatikus címkézés**             | A szkripttel a qBittorrenthez adott új torrentek automatikusan megkapják a beállított címkéket. A korábban hozzáadott torrentek címkéi változatlanok maradnak.                                          |
 | **Lista / poszter nézet**            | A torrentlista egy kattintással klasszikus lista- vagy kártyás poszternézetre váltható; a választott nézetet a script megjegyzi.                                                                        |
 | **Poszterkártyák**                   | A kártyákon megjelenhet a borító, kategória, minőség/formátum, IMDb értékelés, méret, seed/leech adatok és feltöltési idő, valamint letöltés-, könyvjelző-, qBittorrent- és „Láttam már” műveletek.     |
@@ -175,16 +175,16 @@ A **Kulcsok és szinkron** ablakban az **Összes kulcs törlése** gomb megerős
 
 ### Beállítások
 
-Az nCore infosáv **Beállítások** hivatkozására kattintva egy négyfüles ablak nyílik meg.
+Az infosáv **[nCore Tools]** hivatkozására kattintva megnyílik az **nCore Tools - beállítások** ablak.
 
-- **Általános** – modulok, qBittorrent-címkék és kiemelési küszöbérték
+- **Általános** – modulok, a qBittorrent WebUI címe, címkék és kiemelési küszöbérték
 - **Látott filmek** – lista és törlés
 - **Letöltések** – a qBittorrentnek elküldött torrentek
 - **Szinkronizáció** – Gist-kapcsolat és kézi szinkron
 
-A qBittorrent WebUI címe az infosáv **qB URL** hivatkozásán állítható be, például `http://127.0.0.1:8080`.
+Az **nCore Tools → Általános → Integrációk** részen kapcsold be a **qBittorrent integráció** opciót. A **qBittorrent WebUI URL** mezőbe írd be a WebUI címét, például `http://127.0.0.1:8080`. A korábban mentett cím megmarad. Ha még nincs beállított cím, a qBittorrent gomb erre a mezőre visz. Mentés után kattints újra a gombra a küldéshez.
 
-A **Beállítások → Általános → Integrációk** részen kapcsold be a **qBittorrent integráció** opciót. A **Címkék** mezőbe írj egy címkét (pl. `nCore`) vagy többet vesszővel elválasztva (pl. `nCore, filmek`), majd kattints a **Mentés és újratöltés** gombra. A mező alapértelmezés szerint üres. Az automatikus címkézés kikapcsolásához töröld a mező tartalmát, majd mentsd a beállításokat.
+A **Címkék** mezőbe írj egy címkét (pl. `nCore`) vagy többet vesszővel elválasztva (pl. `nCore, filmek`), majd kattints a **Mentés és újratöltés** gombra. A mező alapértelmezés szerint üres. Az automatikus címkézés kikapcsolásához töröld a mező tartalmát, majd mentsd a beállításokat.
 
 A lista/poszter nézet és az IMDb-keresés külön modulkapcsoló nélkül használható. A választott torrentnézet megmarad.
 
@@ -194,7 +194,29 @@ A **Szinkronizáció** fülön a GitHub-token és Gist ID szükséges, az alapé
 
 A Gist a `movies` (látott filmek, időbélyegek, állapotok) és `downloads` (elküldött torrentek) adatait szinkronizálja. A **Láttam már** és a **qBittorrent integráció** közül legalább egy bekapcsolt modul esetén automatikus szinkron is működik; a kézi szinkron ettől függetlenül elérhető. A jelölés visszavonása is szinkronizálódik.
 
-A szkript a címkéket a torrent hozzáadásakor elküldi a qBittorrentnek. A címkék, a WebUI címe, a modulbeállítások és a GitHub-token nem kerülnek a Gistbe. A PH Power Tools és az nCore Tools **külön Gist-fájlt** használjon.
+A szkript a címkéket a torrent hozzáadásakor elküldi a qBittorrentnek. A címkék, a WebUI címe, a modulbeállítások és a GitHub-token nem kerülnek a Gistbe.
+
+---
+
+## BitHUmen Tools
+
+**[Telepítés – BitHUmen Tools](https://raw.githubusercontent.com/lkristof/userscripts/main/bithumen/bithumen-tools.user.js)**
+
+A BitHUmen letöltési linkjei mellett a **[qB]** gombbal küldhetsz torrentet a qBittorrentnek. A böngésző a BitHUmen-bejelentkezéseddel tölti le a `.torrent` fájlt, majd feltölti a WebUI-ba. A küldés idejére a gomb inaktív.
+
+Az infosáv **[BitHUmen Tools]** hivatkozása a **BitHUmen Tools - beállítások** ablakot nyitja meg. A **Mentés** gombbal a módosítások oldalfrissítés nélkül életbe lépnek.
+
+- **Általános** – Itt állíthatod be a WebUI címét és a címkéket. A korábbi WebUI-cím megmarad, az alapértelmezett cím `http://127.0.0.1:8080`. A címkéket vesszővel válaszd el, például `BitHUmen, filmek`. Az üres és ismétlődő elemek kimaradnak. Üres mezővel kikapcsolhatod a címkézést.
+- **Letöltések** – A szkript minden sikeres küldést automatikusan ment, a legújabbat mutatja elsőként. Azonos torrentazonosítónál a legutóbbi küldés marad a listában. Nincs darabszámkorlát, és az előzmények a szkriptből nem törölhetők.
+- **Szinkronizáció** – Az előzményeket több böngésző vagy eszköz között is megoszthatod GitHub Gist segítségével. Kapcsolat nélkül az előzmények helyben maradnak.
+
+### Gist-szinkron
+
+A **Szinkronizáció** fülön add meg a Gist olvasására és írására jogosult GitHub-tokent és a Gist ID-t. Az alapértelmezett fájlnév `bithumen_downloads.json`. Minden eszközön ugyanazt a Gist ID-t és fájlnevet állítsd be.
+
+Beállított Gist esetén a szkript mentéskor, oldalbetöltéskor és sikeres küldések után automatikusan egyesíti a helyi és a távoli listát. A **Szinkronizálás most** gombbal ezt kézzel is elindíthatod. A **Leválasztás** eltávolítja a mentett kapcsolatot és a tokent az adott böngészőből. Az előzmények mindkét helyen megmaradnak.
+
+A Gistbe a torrentek azonosítója, címe és küldési ideje kerül. A GitHub-tokent a szkript a userscript-kezelő tárhelyén menti. A mentett token a **Szinkronizáció** fülön olvasható és szerkeszthető. A WebUI címe, a címkék és a letöltési linkek helyben maradnak.
 
 ---
 
