@@ -198,6 +198,28 @@ A szkript a címkéket a torrent hozzáadásakor elküldi a qBittorrentnek. A c�
 
 ---
 
+## BitHUmen Tools
+
+**[Telepítés – BitHUmen Tools](https://raw.githubusercontent.com/lkristof/userscripts/main/bithumen/bithumen-tools.user.js)**
+
+A BitHUmen letöltési linkjei mellett a **[qB]** gombbal küldhetsz torrentet a qBittorrentnek. A böngésző a BitHUmen-bejelentkezéseddel tölti le a `.torrent` fájlt, majd feltölti a WebUI-ba. A küldés idejére a gomb inaktív.
+
+Az infosáv **[BitHUmen Tools]** hivatkozása a **BitHUmen Tools - beállítások** ablakot nyitja meg. A **Mentés** gombbal a módosítások oldalfrissítés nélkül életbe lépnek.
+
+- **Általános** – Itt állíthatod be a WebUI címét és a címkéket. A korábbi WebUI-cím megmarad, az alapértelmezett cím `http://127.0.0.1:8080`. A címkéket vesszővel válaszd el, például `BitHUmen, filmek`. Az üres és ismétlődő elemek kimaradnak. Üres mezővel kikapcsolhatod a címkézést.
+- **Letöltések** – A szkript minden sikeres küldést automatikusan ment, a legújabbat mutatja elsőként. Azonos torrentazonosítónál a legutóbbi küldés marad a listában. Nincs darabszámkorlát, és az előzmények a szkriptből nem törölhetők.
+- **Szinkronizáció** – Az előzményeket több böngésző vagy eszköz között is megoszthatod GitHub Gist segítségével. Kapcsolat nélkül az előzmények helyben maradnak.
+
+### Gist-szinkron
+
+A **Szinkronizáció** fülön add meg a Gist olvasására és írására jogosult GitHub-tokent és a Gist ID-t. Az alapértelmezett fájlnév `bithumen_downloads.json`. Minden eszközön ugyanazt a Gist ID-t és fájlnevet állítsd be.
+
+Beállított Gist esetén a szkript mentéskor, oldalbetöltéskor és sikeres küldések után automatikusan egyesíti a helyi és a távoli listát. A **Szinkronizálás most** gombbal ezt kézzel is elindíthatod. A **Leválasztás** eltávolítja a mentett kapcsolatot és a tokent az adott böngészőből. Az előzmények mindkét helyen megmaradnak.
+
+A Gistbe a torrentek azonosítója, címe és küldési ideje kerül. A GitHub-tokent a szkript a userscript-kezelő tárhelyén menti. A mentett token a **Szinkronizáció** fülön olvasható és szerkeszthető. A WebUI címe, a címkék és a letöltési linkek helyben maradnak.
+
+---
+
 ## Licenc
 
 [MIT License](LICENSE)
