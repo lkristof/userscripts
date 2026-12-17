@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BitHUmen Tools
 // @namespace    https://github.com/lkristof/userscripts
-// @version      1.1.0
+// @version      1.1.1
 // @description  BitHUmen torrentek küldése a qBittorrent WebUI-nak, automatikus címkézés, előzmények és választható GitHub Gist-szinkron.
 // @icon         https://bithumen.be/favicon.ico
 //
@@ -30,7 +30,6 @@
     'use strict';
 
     const LS_PREFIX = 'bithumen_';
-    const DEFAULT_URL = 'http://127.0.0.1:8080';
     const HISTORY_KEY = LS_PREFIX + 'qb_downloads';
     const SYNC_KEY = 'qb_sync_config';
     const DEFAULT_GIST_FILENAME = 'bithumen_downloads.json';
@@ -77,7 +76,7 @@
     // A másik lapon elmentett cím és címkék is érvényesüljenek a következő küldéskor.
     async function loadSettings() {
         const [url, tags] = await Promise.all([
-            gmGet('qb_url', DEFAULT_URL),
+            gmGet('qb_url', ''),
             gmGet('qb_tags', ''),
         ]);
         return { url, tags: normalizeTags(tags) };
@@ -439,8 +438,8 @@
                 <div class="group">
                     <div class="caption">qBittorrent WebUI</div>
                     <label class="field">WebUI címe
-                        <input type="text" name="qbUrl" inputmode="url" required spellcheck="false"
-                               placeholder="${DEFAULT_URL}">
+                        <input type="text" name="qbUrl" inputmode="url" spellcheck="false"
+                               placeholder="http://127.0.0.1:8080">
                     </label>
                     <label class="field">Címkék
                         <input type="text" name="qbTags" placeholder="BitHUmen, filmek" spellcheck="false">
@@ -613,8 +612,9 @@
 
     async function saveSettings(manualSync) {
         errorBox.textContent = '';
-        const url = normalizeUrl(fields.qbUrl.value);
-        if (!manualSync && !url) {
+        const enteredUrl = fields.qbUrl.value.trim();
+        const url = normalizeUrl(enteredUrl);
+        if (!manualSync && enteredUrl && !url) {
             selectTab(tabs[0]);
             errorBox.textContent = 'Érvényes HTTP- vagy HTTPS-címet adj meg felhasználónév, jelszó és paraméterek nélkül.';
             fields.qbUrl.focus();
@@ -717,12 +717,6 @@
         const key = id || url.href;
         if (pending.has(key)) return;
 
-        if (typeof GM_xmlhttpRequest !== 'function' &&
-            (typeof GM === 'undefined' || typeof GM.xmlHttpRequest !== 'function')) {
-            showToast('A userscript-kezelő nem támogatja a qBittorrent-küldést.', 'error');
-            return;
-        }
-
         pending.add(key);
         button.disabled = true;
         button.textContent = '[qB…]';
@@ -731,7 +725,13 @@
             const baseUrl = normalizeUrl(settings.url);
             if (!baseUrl) {
                 await openSettings(settings);
-                errorBox.textContent = 'Küldés előtt add meg a qBittorrent WebUI címét.';
+                errorBox.textContent = 'Add meg a qBittorrent WebUI címét, majd mentés után próbáld újra a küldést.';
+                fields.qbUrl.focus();
+                return;
+            }
+            if (typeof GM_xmlhttpRequest !== 'function' &&
+                (typeof GM === 'undefined' || typeof GM.xmlHttpRequest !== 'function')) {
+                showToast('A userscript-kezelő nem támogatja a qBittorrent-küldést.', 'error');
                 return;
             }
             const { blob, disposition } = await downloadTorrent(url.href);

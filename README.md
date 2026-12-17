@@ -206,7 +206,7 @@ A BitHUmen letöltési linkjei mellett a **[qB]** gombbal küldhetsz torrentet a
 
 Az infosáv **[BitHUmen Tools]** hivatkozása a **BitHUmen Tools - beállítások** ablakot nyitja meg. A **Mentés** gombbal a módosítások oldalfrissítés nélkül életbe lépnek.
 
-- **Általános** – Itt állíthatod be a WebUI címét és a címkéket. A korábbi WebUI-cím megmarad, az alapértelmezett cím `http://127.0.0.1:8080`. A címkéket vesszővel válaszd el, például `BitHUmen, filmek`. Az üres és ismétlődő elemek kimaradnak. Üres mezővel kikapcsolhatod a címkézést.
+- **Általános** – Itt állíthatod be a WebUI címét és a címkéket. Ha nincs beállított cím, a **[qB]** gomb a címmezőre visz. Mentés után kattints újra a gombra a küldéshez. A címkéket vesszővel válaszd el, például `BitHUmen, filmek`. Az üres és ismétlődő elemek kimaradnak. Üres mezővel kikapcsolhatod a címkézést.
 - **Letöltések** – A szkript minden sikeres küldést automatikusan ment, a legújabbat mutatja elsőként. Azonos torrentazonosítónál a legutóbbi küldés marad a listában. Nincs darabszámkorlát, és az előzmények a szkriptből nem törölhetők.
 - **Szinkronizáció** – Az előzményeket több böngésző vagy eszköz között is megoszthatod GitHub Gist segítségével. Kapcsolat nélkül az előzmények helyben maradnak.
 
