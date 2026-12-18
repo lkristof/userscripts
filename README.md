@@ -170,7 +170,7 @@ A **Kulcsok és szinkron** ablakban az **Összes kulcs törlése** gomb megerős
 | **qBittorrent letöltési előzmények** | A qBittorrentnek elküldött torrenteket a script helyben nyilvántartja, külön **Letöltések** fülön megjeleníti, és Gist használatakor szinkronizálja is.                                                 |
 | **Képek beágyazása**                 | A torrentlista lenyíló leírásában a csatolt és hivatkozott képeket közvetlenül megjeleníti, a támogatott FancyBox működését megtartva.                                                                  |
 | **Reklámok elrejtése**               | A főoldalon és a torrentoldalon ismert reklámelemeket CSS-sel elrejti.                                                                                                                                  |
-| **Köszönetek elrejtése**             | Eltávolítja a köszönetek névlistáját, miközben a megköszönések darabszámát megtartja a leírásban.                                                                                                       |
+| **Lenyitható köszönetlista**         | A köszönetek száma mindig látszik. Az „Akik eddig megköszönték” sorra kattintva megjelennek a profillinkek. A köszönőgomb összecsukott listánál is használható.                                         |
 | **Dereferer linkek eltávolítása**    | A támogatott dereferer köztes linkeket közvetlen cél-URL-re cseréli, és `nofollow` / `noreferrer` attribútumokat használ.                                                                               |
 
 ### Beállítások
