@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         nCore – Tools
 // @namespace    https://github.com/lkristof/userscripts
-// @version      1.2.7
-// @description  nCore segédscript: qBittorrent integráció, lista/poszter torrentnézet, linktisztítás, reklám- és köszönetrejtés, képbeágyazás, látott filmek és torrentkiemelés.
+// @version      1.2.8
+// @description  nCore segédscript: qBittorrent integráció, lista/poszter torrentnézet, linktisztítás, reklámok elrejtése, lenyitható köszönetlista, képbeágyazás, látott filmek és torrentkiemelés.
 // @icon         https://static.ncore.pro/styles/ncore.ico
 //
 // @match        https://ncore.pro/*
@@ -739,7 +739,7 @@
             title: 'Oldal tisztítása',
             settings: [
                 ['removeAds', 'Reklámok eltávolítása'],
-                ['noThanks', 'Köszönetek elrejtése'],
+                ['noThanks', 'Lenyitható köszönetlista'],
                 ['dedereferer', 'Dereferer linkek eltávolítása'],
             ],
         },
@@ -1745,49 +1745,80 @@
     }
 
     // -------------------------------------------------------------------------
-    // 2) Köszönetek elrejtése
+    // 2) Lenyitható köszönetlista
     // -------------------------------------------------------------------------
 
-    function initNoThanks() {
-        const THANKS_LABEL = 'Akik eddig megköszönték:';
+    function initThanksList() {
+        const selector = '.torrent_leiras #ncoreKoszonetAjax';
+        const profile = 'a[href*="profile.php?id="]';
+        const label = 'Akik eddig megköszönték:';
+        const lists = new WeakMap();
 
-        function updateThanksCount(container) {
-            if (!(container instanceof HTMLElement)) return;
+        const style = document.createElement('style');
+        style.textContent = `
+            .ncore-thanks > summary { cursor: pointer; width: fit-content; }
+            .ncore-thanks > summary::marker { color: #84bd00; }
+            .ncore-thanks > summary:hover, .ncore-thanks > summary:focus-visible { text-decoration: underline; }
+            .ncore-thanks[open] > summary { margin-bottom: 6px; }
+        `;
+        document.head.appendChild(style);
 
-            const count = container.querySelectorAll('a[href*="profile.php?id="]').length;
-            const description = container.closest('.torrent_leiras');
-            if (!description) return;
+        function updateThanks(container) {
+            if (!lists.has(container)) {
+                let heading = container.previousSibling;
+                while (heading && (heading.nodeName === 'BR' || (heading.nodeType === Node.TEXT_NODE && !heading.data.trim()))) {
+                    heading = heading.previousSibling;
+                }
+                if (heading?.nodeType !== Node.TEXT_NODE || !heading.data.trimEnd().endsWith(label)) return;
 
-            for (const node of description.childNodes) {
-                if (node === container) break;
-                if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue?.includes(THANKS_LABEL)) continue;
+                heading.data = heading.data.slice(0, heading.data.lastIndexOf(label));
+                while (heading.nextSibling !== container) heading.nextSibling.remove();
+                const details = document.createElement('details');
+                details.className = 'ncore-thanks';
+                const summary = document.createElement('summary');
+                const empty = document.createTextNode(`${label} 0`);
+                lists.set(container, { details, summary, empty });
+            }
 
-                node.nodeValue = node.nodeValue.replace(
-                    /Akik eddig megköszönték:\s*(?:\d+)?/,
-                    `${THANKS_LABEL} ${count}`
-                );
-                break;
+            const { details, summary, empty } = lists.get(container);
+            const count = container.querySelectorAll(profile).length;
+            if (!count) {
+                details.remove();
+                if (empty.parentNode !== container) container.prepend(empty);
+                return;
+            }
+
+            empty.remove();
+            const title = `${label} ${count}`;
+            if (summary.textContent !== title) summary.textContent = title;
+
+            // Az nCore AJAX-frissítéskor lecserélheti a teljes belső tartalmat.
+            if (details.parentNode !== container) {
+                details.replaceChildren(summary);
+                container.prepend(details);
+            }
+
+            // Csak a profillinkek és a köztük lévő elválasztók kerüljenek a lenyíló részbe.
+            for (const node of Array.from(container.childNodes)) {
+                if (node.matches?.(profile) || (node.nodeType === Node.TEXT_NODE && /^[\s,]+$/.test(node.data))) {
+                    details.appendChild(node);
+                }
             }
         }
 
-        function hideThanks(root = document) {
-            const containers = [];
-            if (root instanceof HTMLElement && root.id === 'ncoreKoszonetAjax') containers.push(root);
-            root.querySelectorAll?.('#ncoreKoszonetAjax').forEach(container => containers.push(container));
-
-            for (const container of containers) {
-                updateThanksCount(container);
-                container.remove();
-            }
-        }
-
-        hideThanks();
+        document.querySelectorAll(selector).forEach(updateThanks);
         new MutationObserver(mutations => {
-            for (const mutation of mutations) {
-                mutation.addedNodes.forEach(node => {
-                    if (node instanceof HTMLElement) hideThanks(node);
-                });
+            const changed = new Set();
+            for (const { target, addedNodes } of mutations) {
+                const container = target.closest(selector);
+                if (container) changed.add(container);
+                for (const node of addedNodes) {
+                    if (!(node instanceof HTMLElement)) continue;
+                    if (node.matches(selector)) changed.add(node);
+                    node.querySelectorAll(selector).forEach(el => changed.add(el));
+                }
             }
+            changed.forEach(updateThanks);
         }).observe(document.body, { childList: true, subtree: true });
     }
 
@@ -3907,7 +3938,7 @@
     if (settings.seen) initSeen();
     if (settings.embedImages) initEmbedImages();
     if (settings.removeAds) initRemoveAds();
-    if (settings.noThanks) initNoThanks();
+    if (settings.noThanks) initThanksList();
     if (settings.dedereferer) initDedereferer();
 
     ensureInfosavSettingsLink();
